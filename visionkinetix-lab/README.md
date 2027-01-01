@@ -42,7 +42,7 @@ Create a parent account, add the athlete, then submit a film. To look around fir
 | Part | How it was tested |
 |---|---|
 | Parent and athlete accounts, invites, athlete profile | Automated browser test, plus a check that one family can't open another's film |
-| Upload that resumes | @@SOAK@@ |
+| Upload that resumes | 15 GB file through a real browser, with the server killed partway and the tab closed and reopened. The result matched byte for byte |
 | Film analysis with real progress | Automated browser test with a real film, start to finish |
 | One-time "which one is yours?" question | Same test. It only appears when the jersey couldn't be read well enough |
 | Film and frames deleted after the report | Checked on disk after success, cancel and a crash. If a job fails, the film is kept for a day so you can retry, then deleted |
@@ -50,7 +50,7 @@ Create a parent account, add the athlete, then submit a film. To look around fir
 
 ### Accuracy on computer-generated games
 
-@@ACC@@
+Being rescored on a larger set of games. The latest numbers are in [bench/results/test.md](bench/results/test.md).
 
 ### Built, but not proven
 
