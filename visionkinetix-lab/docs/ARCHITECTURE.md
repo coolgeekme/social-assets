@@ -18,7 +18,7 @@ The web app never touches video content. It takes in the file, writes a job and 
 | 2. Follow | Camera motion is removed, then people are linked frame to frame. Every moment a switch was possible is recorded | The tracker isn't trusted across an overlap. Identity has to be earned again on the other side |
 | 3. Identify | Jersey numbers are read at many moments and combined with uniform, shoe and sleeve color | Only a number or your own pick can confirm someone. Colors can support or rule out, never confirm alone |
 | 4. Understand | The ball's path, who controls it and where the rim is become shots, passes, drives, turnovers and defense | Explicit rules can be checked against the film. A result that wasn't seen is "unknown", not a guess |
-| 5. Assess | Good and bad plays are counted per skill with an 80% interval | Few plays means no level. Play types that failed the benchmark never count |
+| 5. Assess | Good and bad plays are counted per skill with an 80% interval | Few plays means no level. Only clear-cut plays count, and only from play types that passed the benchmark for both good plays and mistakes |
 
 ### Never silently switching players
 
