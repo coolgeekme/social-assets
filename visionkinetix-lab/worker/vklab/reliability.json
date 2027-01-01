@@ -2,85 +2,85 @@
  "catch": {
   "status": "experimental",
   "right": 6,
-  "calls": 16,
-  "rate": 0.375,
-  "recall": 0.198
+  "calls": 9,
+  "rate": 0.667,
+  "recall": 0.226
  },
  "contest": {
   "status": "experimental",
-  "right": 5,
-  "calls": 9,
-  "rate": 0.556,
-  "recall": 0.085
+  "right": 4,
+  "calls": 7,
+  "rate": 0.571,
+  "recall": 0.155
  },
  "cut": {
   "status": "experimental",
-  "right": 7,
-  "calls": 14,
-  "rate": 0.5,
-  "recall": 0.08
+  "right": 6,
+  "calls": 6,
+  "rate": 1.0,
+  "recall": 0.108
  },
  "dribble": {
   "status": "experimental",
-  "right": 42,
-  "calls": 46,
-  "rate": 0.913,
-  "recall": 0.716
+  "right": 44,
+  "calls": 45,
+  "rate": 0.978,
+  "recall": 0.738
  },
  "drive": {
   "status": "experimental",
   "right": 11,
-  "calls": 12,
-  "rate": 0.917,
-  "recall": 0.667
+  "calls": 13,
+  "rate": 0.846,
+  "recall": 0.65
  },
  "on_ball_defense": {
-  "status": "experimental",
-  "right": 48,
-  "calls": 69,
-  "rate": 0.696,
-  "recall": 0.576
+  "status": "tested",
+  "right": 34,
+  "calls": 37,
+  "rate": 0.919,
+  "recall": 0.524
  },
  "pass": {
   "status": "experimental",
   "right": 5,
-  "calls": 8,
-  "rate": 0.625,
-  "recall": 0.145
+  "calls": 5,
+  "rate": 1.0,
+  "recall": 0.141
  },
  "shot": {
-  "status": "experimental",
-  "right": 31,
-  "calls": 39,
-  "rate": 0.795,
-  "recall": 0.628
+  "status": "tested",
+  "right": 29,
+  "calls": 32,
+  "rate": 0.906,
+  "recall": 0.762
  },
  "shot_selection": {
   "status": "experimental",
-  "right": 18,
-  "calls": 25,
-  "rate": 0.72,
-  "recall": 0.543
+  "right": 17,
+  "calls": 19,
+  "rate": 0.895,
+  "recall": 0.656
  },
  "static": {
   "status": "experimental",
   "right": 62,
-  "calls": 89,
-  "rate": 0.697,
-  "recall": 0.345
+  "calls": 80,
+  "rate": 0.775,
+  "recall": 0.465
  },
  "transition": {
   "status": "tested",
-  "right": 474,
-  "calls": 491,
-  "rate": 0.965,
-  "recall": 0.619
+  "right": 343,
+  "calls": 352,
+  "rate": 0.974,
+  "recall": 0.609
  },
  "turnover": {
   "status": "experimental",
-  "right": 1,
+  "right": 0,
   "calls": 1,
-  "rate": 1.0,
-  "recall": 0.333
+  "rate": 0.0,
+  "recall": 0.0
  }
 }

@@ -27,7 +27,7 @@ def reports():
     from vklab.pipeline import coverage
     from vklab.sports.basketball import Basketball, Ctx
     d = HERE / "results/demo"; d.mkdir(parents=True, exist_ok=True)
-    for i, n in enumerate(("held_miss1", "held_follow", "held_turn1"), 1):
+    for i, n in enumerate(GAMES["test"], 1):
         v = game(n, GAMES["test"][n], OUT); G = json.loads(v.with_suffix(".json").read_text()); P, segs, tm = state(n, v, G, OUT, 15.); prof = profile(G)
         for s in segs: s.llr = 0.; s.human = 0
         segs = resolve(segs, prof, P.fps); c = Ctx(P, segs); R = assess(Basketball().observe(c), coverage(c, segs, prof, tm["film_s"]), "basketball"); R["pipeline"] = __version__

@@ -1,0 +1,373 @@
+{
+ "sport": "basketball",
+ "coverage": {
+  "duration_s": 89.7,
+  "analyzed_s": 89.7,
+  "confirmed_s": 73.3,
+  "probable_s": 5.6,
+  "number_reads": 31,
+  "human": 0,
+  "cuts": 0,
+  "rim_s": 66.9,
+  "ball_s": 89.7,
+  "player_px": 108.0,
+  "spans": [
+   [
+    1.3,
+    13.1
+   ],
+   [
+    16.1,
+    17.7
+   ],
+   [
+    27.7,
+    89.7
+   ]
+  ],
+  "warnings": [
+   "Accuracy was measured on computer-generated games. Real gym film will likely have more mistakes, so check the plays that matter."
+  ]
+ },
+ "skills": [
+  {
+   "id": "shooting",
+   "label": "Shooting",
+   "good": 1,
+   "bad": 0,
+   "unknown": 0,
+   "experimental": 0,
+   "mean_conf": 0.906,
+   "need": 3,
+   "target": 0.38,
+   "summary": "Not enough yet: 1 of the 4 jump shots with a visible result it takes to say anything.",
+   "blind": "Release form, arc and foot set are not measured. The athlete is too small in full-court film.",
+   "level": "insufficient",
+   "confidence": "none",
+   "rate": null,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "finishing",
+   "label": "Finishing",
+   "good": 0,
+   "bad": 0,
+   "unknown": 0,
+   "experimental": 0,
+   "mean_conf": 0.0,
+   "need": 4,
+   "target": 0.52,
+   "summary": "Not enough yet: 0 of the 4 shots at the rim with a visible result it takes to say anything.",
+   "blind": "Which hand, which foot and contact are not measured.",
+   "level": "insufficient",
+   "confidence": "none",
+   "rate": null,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "ball_handling",
+   "label": "Ball handling",
+   "good": 0,
+   "bad": 0,
+   "unknown": 0,
+   "experimental": 0,
+   "mean_conf": 0.0,
+   "need": 4,
+   "target": 0.8,
+   "summary": "Not enough yet: 0 of the 4 dribbling possessions it takes to say anything.",
+   "blind": "Move type and weak-hand use are not measured.",
+   "level": "insufficient",
+   "confidence": "none",
+   "rate": null,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "passing",
+   "label": "Passing",
+   "good": 0,
+   "bad": 0,
+   "unknown": 0,
+   "experimental": 0,
+   "mean_conf": 0.0,
+   "need": 4,
+   "target": 0.8,
+   "summary": "Not enough yet: 0 of the 4 passes it takes to say anything.",
+   "blind": "Passes the athlete could have thrown but didn't are not measured.",
+   "level": "insufficient",
+   "confidence": "none",
+   "rate": null,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "decision_making",
+   "label": "Decision making",
+   "good": 0,
+   "bad": 0,
+   "unknown": 0,
+   "experimental": 1,
+   "mean_conf": 0.0,
+   "need": 5,
+   "target": 0.6,
+   "summary": "Not enough yet: 0 of the 5 shot decisions it takes to say anything.",
+   "blind": "Shot-clock and play-call context are not visible.",
+   "level": "insufficient",
+   "confidence": "none",
+   "rate": null,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "off_ball",
+   "label": "Off-ball movement",
+   "good": 0,
+   "bad": 0,
+   "unknown": 0,
+   "experimental": 2,
+   "mean_conf": 0.0,
+   "need": 5,
+   "target": 0.55,
+   "summary": "Not enough yet: 0 of the 5 off-ball stretches it takes to say anything.",
+   "blind": "Screens are not measured.",
+   "level": "insufficient",
+   "confidence": "none",
+   "rate": null,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "defense",
+   "label": "Defense",
+   "good": 2,
+   "bad": 0,
+   "unknown": 0,
+   "experimental": 1,
+   "mean_conf": 0.919,
+   "need": 3,
+   "target": 0.6,
+   "summary": "Not enough yet: 2 of the 5 on-ball defensive plays it takes to say anything.",
+   "blind": "Help rotations, talk and box-outs are not measured.",
+   "level": "insufficient",
+   "confidence": "none",
+   "rate": null,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "transition",
+   "label": "Transition",
+   "good": 4,
+   "bad": 0,
+   "unknown": 0,
+   "experimental": 0,
+   "mean_conf": 0.974,
+   "need": 0,
+   "target": 0.6,
+   "summary": "4 of 4 full-court runs ahead of the group.",
+   "blind": "Needs film that follows the ball up the floor or shows the whole court.",
+   "level": "strength",
+   "confidence": "medium",
+   "rate": 1.0,
+   "lo": 0.709,
+   "hi": 1.0
+  }
+ ],
+ "observations": [
+  {
+   "type": "transition",
+   "t0": 0.6,
+   "t1": 3.13,
+   "skill": "transition",
+   "polarity": 1,
+   "conf": 0.97,
+   "outcome": "ahead",
+   "detail": {
+    "pace_ratio": 1.22
+   },
+   "note": "Ran the floor faster than the group",
+   "clear": true,
+   "status": "tested"
+  },
+  {
+   "type": "catch",
+   "t0": 4.6,
+   "t1": 5.0,
+   "skill": "off_ball",
+   "polarity": 0,
+   "conf": 0.0,
+   "outcome": null,
+   "detail": {
+    "from_tid": 15
+   },
+   "note": "Received a pass",
+   "clear": true,
+   "status": "experimental"
+  },
+  {
+   "type": "shot",
+   "t0": 6.27,
+   "t1": 7.33,
+   "skill": "shooting",
+   "polarity": 1,
+   "conf": 0.91,
+   "outcome": "made",
+   "detail": {
+    "dist_h": 4.74,
+    "contest_h": 0.54,
+    "after_dribbles": 1
+   },
+   "note": "Jump shot went in",
+   "clear": true,
+   "status": "tested"
+  },
+  {
+   "type": "shot_selection",
+   "t0": 6.27,
+   "t1": 6.27,
+   "skill": "decision_making",
+   "polarity": -1,
+   "conf": 0.0,
+   "outcome": "contested",
+   "detail": {
+    "contest_h": 0.54
+   },
+   "note": "Shot with a defender close",
+   "clear": true,
+   "status": "experimental"
+  },
+  {
+   "type": "on_ball_defense",
+   "t0": 10.47,
+   "t1": 13.13,
+   "skill": "defense",
+   "polarity": 1,
+   "conf": 0.92,
+   "outcome": "contained",
+   "detail": {
+    "gap_h": 0.74,
+    "rim_side": 1.0,
+    "seconds": 2.7
+   },
+   "note": "Stayed between the ball and the rim",
+   "clear": true,
+   "status": "tested"
+  },
+  {
+   "type": "static",
+   "t0": 38.67,
+   "t1": 42.33,
+   "skill": "off_ball",
+   "polarity": -1,
+   "conf": 0.0,
+   "outcome": null,
+   "detail": {
+    "seconds": 3.7
+   },
+   "note": "Stood still off the ball for 3.7s",
+   "clear": true,
+   "status": "experimental"
+  },
+  {
+   "type": "transition",
+   "t0": 61.07,
+   "t1": 64.67,
+   "skill": "transition",
+   "polarity": 1,
+   "conf": 0.97,
+   "outcome": "ahead",
+   "detail": {
+    "pace_ratio": 1.16
+   },
+   "note": "Ran the floor faster than the group",
+   "clear": true,
+   "status": "tested"
+  },
+  {
+   "type": "transition",
+   "t0": 69.93,
+   "t1": 74.0,
+   "skill": "transition",
+   "polarity": 1,
+   "conf": 0.97,
+   "outcome": "ahead",
+   "detail": {
+    "pace_ratio": 1.07
+   },
+   "note": "Ran the floor faster than the group",
+   "clear": true,
+   "status": "tested"
+  },
+  {
+   "type": "cut",
+   "t0": 74.33,
+   "t1": 75.8,
+   "skill": "off_ball",
+   "polarity": 1,
+   "conf": 0.0,
+   "outcome": null,
+   "detail": {
+    "gain_h": 2.82
+   },
+   "note": "Cut hard to the rim without the ball",
+   "clear": true,
+   "status": "experimental"
+  },
+  {
+   "type": "transition",
+   "t0": 79.33,
+   "t1": 83.73,
+   "skill": "transition",
+   "polarity": 1,
+   "conf": 0.97,
+   "outcome": "ahead",
+   "detail": {
+    "pace_ratio": 1.47
+   },
+   "note": "Ran the floor faster than the group",
+   "clear": true,
+   "status": "tested"
+  },
+  {
+   "type": "on_ball_defense",
+   "t0": 81.6,
+   "t1": 85.53,
+   "skill": "defense",
+   "polarity": 1,
+   "conf": 0.92,
+   "outcome": "contained",
+   "detail": {
+    "gap_h": 0.52,
+    "rim_side": 1.0,
+    "seconds": 3.9
+   },
+   "note": "Stayed between the ball and the rim",
+   "clear": true,
+   "status": "tested"
+  },
+  {
+   "type": "contest",
+   "t0": 86.53,
+   "t1": 87.53,
+   "skill": "defense",
+   "polarity": 1,
+   "conf": 0.0,
+   "outcome": "contested",
+   "detail": {
+    "gap_h": 0.88,
+    "opponent_shot": "missed"
+   },
+   "note": "Contested the shot",
+   "clear": false,
+   "status": "experimental"
+  }
+ ],
+ "withheld": false,
+ "strengths": [
+  "transition"
+ ],
+ "priorities": [],
+ "pipeline": "0.1.0"
+}

@@ -46,11 +46,28 @@ Create a parent account, add the athlete, then submit a film. To look around fir
 | Film analysis with real progress | Automated browser test with a real film, start to finish |
 | One-time "which one is yours?" question | Same test. It only appears when the jersey couldn't be read well enough |
 | Film and frames deleted after the report | Checked on disk after success, cancel and a crash. If a job fails, the film is kept for a day so you can retry, then deleted |
-| Skill levels, feed, drills and goals built from plays | Automated tests, plus three computer-generated games |
+| Skill levels, feed, drills and goals built from plays | Automated tests, plus eight computer-generated games |
 
 ### Accuracy on computer-generated games
 
-Being rescored on a larger set of games. The latest numbers are in [bench/results/test.md](bench/results/test.md).
+Eight games the analyzer had never seen, 11 minutes of film, scored once. Full results: [bench/results/test.md](bench/results/test.md).
+
+| | Result | Bar | Shapes the feed? |
+|---|---|---|---|
+| Right player, when it says it's sure | 98.7% for the athlete, 98.4% across teammates | 98% | Yes |
+| A jersey number nobody is wearing | Never confirmed in 24 tries | Never | Yes |
+| Transition runs | 343 of 352 right (97%) | 80% | Yes |
+| On-ball defense | 34 of 37 right (92%) | 80% | Yes |
+| Shots, made or missed | 29 of 32 right (91%) | 80% | Yes |
+| Dribbling, passes, drives, cuts, catches, closeouts, shot choice, standing still, turnovers | Mixed, or too few to prove | 80% | No. Shown as "not sure", never counted |
+
+What it gives up to get there:
+
+- **It finds the athlete about 55% of the time they're visible.** The rest is marked unsure.
+- **It skips close calls.** It counted 32 shots when 63 were taken, and 37 on-ball defense plays when there were 82.
+- **It needs full games.** The demo athlete got 15 counted plays from 11 minutes of film, enough to grade one skill.
+
+A 32-minute half takes about 1.3 hours on a 4-core computer with no graphics card.
 
 ### Built, but not proven
 
@@ -61,7 +78,7 @@ Being rescored on a larger set of games. The latest numbers are in [bench/result
 | Online storage (S3) | Tested against an emulator, not a real bucket |
 | YouTube videos in the feed | Chosen from search results. This machine couldn't reach YouTube, so run `npm run verify:content` once. It hides any that are gone or can't be embedded |
 | Vercel and Neon | Not deployed |
-| Full-length games | The longest film analyzed end to end was 78 seconds |
+| Full-length games | The longest film analyzed end to end was 91 seconds. The 15 GB test covered uploading, not analysis |
 
 ### Not possible yet
 

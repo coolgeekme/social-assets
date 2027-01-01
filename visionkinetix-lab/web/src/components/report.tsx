@@ -20,7 +20,7 @@ export function Plays({ film, a, obs, skills, start }: { film: Film; a: Assessme
 
   const row = (o: Obs) => {
     const [I, c, l] = mark(o.polarity), on = cur !== null && Math.abs(cur - o.t0) < 0.06;
-    const inner = <><span className="num w-14 shrink-0 font-bold">{clock(o.t0)}</span><I aria-label={l} className={`size-4 shrink-0 ${c}`} strokeWidth={2.5} /><span className="min-w-0 flex-1">{o.note}</span><span className="num shrink-0 text-sm text-dim" title="How sure the analyzer is about this play">{Math.round(o.conf * 100)}%</span></>;
+    const inner = <><span className="num w-14 shrink-0 font-bold">{clock(o.t0)}</span><I aria-label={l} className={`size-4 shrink-0 ${c}`} strokeWidth={2.5} /><span className="min-w-0 flex-1">{o.note}</span>{o.status === "tested" && <span className="num shrink-0 text-sm text-dim" title="How often this kind of call was right on test games">{Math.round(o.conf * 100)}%</span>}</>;
     const cls = `flex min-h-11 w-full items-center gap-3 px-2 py-2 text-left ${on ? "bg-raise" : "hover:bg-card"}`;
     return <li key={o.id} data-t={o.t0}>{yt && !src ? <a className={cls} href={`${yt}&t=${Math.max(0, Math.floor(o.t0) - 2)}s`} target="_blank" rel="noreferrer">{inner}</a> : <button className={cls} onClick={() => seek(o.t0)}>{inner}</button>}</li>;
   };
@@ -43,12 +43,12 @@ export function Plays({ film, a, obs, skills, start }: { film: Film; a: Assessme
           : <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2"><button className="btn-line" onClick={() => pick.current?.click()}><FileVideo aria-hidden className="size-4" />Watch with your own copy</button><span className="text-sm text-dim">{yt ? "Times open the YouTube video. Or play your file here. It stays on this device." : "Pick the recording from this device and every time below jumps to that play. It isn't uploaded."}</span></div>}
         <input ref={pick} type="file" accept="video/*,.mkv" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) setSrc(URL.createObjectURL(f)); }} />
         {has.length > 1 && <div role="group" aria-label="Filter by skill" className="no-bar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5">{[{ id: "all", label: "All" }, ...has].map((s) => <button key={s.id} aria-pressed={filter === s.id} onClick={() => setFilter(s.id)} className={`min-h-11 shrink-0 rounded-sm border px-3 text-sm font-bold ${filter === s.id ? "border-ink bg-ink text-bg" : "border-line2 text-dim hover:text-ink"}`}>{s.label}</button>)}</div>}
-        <div ref={list}>{shown.length ? <ul className="mt-3 divide-y divide-line border-y border-line">{shown.map(row)}</ul> : <p className="mt-4 text-dim">No plays cleared the bar for this film.</p>}</div>
+        <div ref={list}>{shown.length ? <><p className="mt-4 text-sm text-dim">The percentage is how often that kind of call was right on computer-generated test games.</p><ul className="mt-3 divide-y divide-line border-y border-line">{shown.map(row)}</ul></> : <p className="mt-4 text-dim">No plays cleared the bar for this film.</p>}</div>
       </section>
 
       {early.length > 0 && (
         <details className="card p-4"><summary className="flex min-h-8 items-center gap-2 font-bold"><CircleDashed aria-hidden className="size-4 text-dim" />{early.length} more plays we&apos;re not sure about</summary>
-          <p className="mt-2 max-w-prose text-sm text-dim">The analyzer isn&apos;t accurate enough at these play types yet, so they don&apos;t count toward any skill or pick any training.</p>
+          <p className="mt-2 max-w-prose text-sm text-dim">These were close calls, or kinds of plays the analyzer isn&apos;t accurate enough at yet. They don&apos;t count toward any skill or pick any training.</p>
           <ul className="mt-3 divide-y divide-line">{early.map(row)}</ul></details>
       )}
     </div>

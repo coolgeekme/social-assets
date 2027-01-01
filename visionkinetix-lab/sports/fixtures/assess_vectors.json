@@ -21,7 +21,7 @@
   "conf": 0.8,
   "out": {
    "level": "priority",
-   "confidence": "medium",
+   "confidence": "low",
    "rate": 0.1,
    "lo": 0.03,
    "hi": 0.282
@@ -35,7 +35,7 @@
   "conf": 0.8,
   "out": {
    "level": "strength",
-   "confidence": "medium",
+   "confidence": "low",
    "rate": 0.727,
    "lo": 0.535,
    "hi": 0.861
@@ -49,7 +49,7 @@
   "conf": 0.8,
   "out": {
    "level": "developing",
-   "confidence": "medium",
+   "confidence": "low",
    "rate": 0.375,
    "lo": 0.195,
    "hi": 0.597
@@ -63,7 +63,7 @@
   "conf": 0.6,
   "out": {
    "level": "priority",
-   "confidence": "medium",
+   "confidence": "low",
    "rate": 0.0,
    "lo": 0.0,
    "hi": 0.291
@@ -77,7 +77,7 @@
   "conf": 0.6,
   "out": {
    "level": "strength",
-   "confidence": "medium",
+   "confidence": "low",
    "rate": 1.0,
    "lo": 0.709,
    "hi": 1.0
@@ -161,10 +161,24 @@
   "conf": 0.7,
   "out": {
    "level": "developing",
-   "confidence": "medium",
+   "confidence": "low",
    "rate": 0.875,
    "lo": 0.66,
    "hi": 0.962
+  }
+ },
+ {
+  "good": 12,
+  "bad": 1,
+  "min": 4,
+  "target": 0.38,
+  "conf": 0.95,
+  "out": {
+   "level": "strength",
+   "confidence": "medium",
+   "rate": 0.923,
+   "lo": 0.775,
+   "hi": 0.977
   }
  }
 ]

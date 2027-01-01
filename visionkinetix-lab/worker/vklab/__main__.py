@@ -41,7 +41,7 @@ def main() -> int:
         r = R.report; c = r["coverage"]
         print(f"\nConfirmed on film {c['confirmed_s']}s of {c['duration_s']}s | jersey reads {c['number_reads']} | time {sum(R.timings.values()):.0f}s")
         for s in r["skills"]: print(f"  {s['label']:20} {s['level']:13} {s['confidence']:7} {s['summary']}")
-        for x in r["observations"]: print(f"  {int(x['t0'] // 60):02}:{x['t0'] % 60:04.1f}  {x['type']:16} {x['outcome'] or '':10} {x['conf']:.2f} {x['status']:12} {x['note']}")
+        for x in r["observations"]: print(f"  {int(x['t0'] // 60):02}:{x['t0'] % 60:04.1f}  {x['type']:16} {x['outcome'] or '':10} {format(x['conf'], '.0%') if x['conf'] else '-':>4} {x['status']:12} {x['note']}")
         if o.out: Path(o.out).write_text(json.dumps(r, indent=1))
         return 0
     from .worker import Worker

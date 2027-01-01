@@ -29,7 +29,7 @@ If mistakes are random, they blur a real weakness toward average instead of hidi
 
 ## Rules
 
-- **Two splits.** `dev` games were used for tuning. `test` games have other seeds and were only used for scoring.
+- **Separate games.** `dev` and `seen` games were used for tuning. `test` games have other seeds, were made after the last change, and were scored once.
 - **Only clear-cut calls count.** For every play the analyzer also works out how much worse its story gets if someone else had the ball. Close decisions, short possessions and shots where the ball was mostly hidden are shown to the athlete but never counted.
 - **Play types earn their place.** A type affects skill levels and the feed only with at least 15 clear calls on the test games and 80% of them right.
 - **Both ways.** Good plays and mistakes must each have at least 5 clear calls and 70% right. Otherwise a type could pass by always saying "good". Types that only say one thing (a cut is good, standing still is bad) count only if their opposite passes too.
@@ -37,9 +37,17 @@ If mistakes are random, they blur a real weakness toward average instead of hidi
 - **Borderline plays** sit within 0.12 of the cutoff that separates good from bad. They're excluded from right and wrong, and reported as seen.
 - **Identity trials.** Each game is scored for the athlete, then again for every teammate, then for numbers nobody wears. The last should never confirm anyone.
 
-### What changed after the first scoring
+### Three scorings, each on games nobody had tuned on
 
-The first run on five test games let only transition through. Shots were 17 of 23 right and on-ball defense 24 of 54. The clear-cut rule and the both-ways rule were added after that, tuned on `dev` games only. Seven new test games were then generated, so the combined score includes five games whose totals (not individual plays) had been seen. Scores for the new games alone are in [test-new.md](../bench/results/test-new.md).
+| Scoring | Games | Shots, clear calls | On-ball defense, clear calls | What came out of it |
+|---|---|---|---|---|
+| 1 | 5 new | 17 of 23 (all calls) | 24 of 54 (all calls) | Added the clear-cut rule and the both-ways rule |
+| 2 | The same 5 plus 7 new | 31 of 39 | 48 of 69 | Found a bug: dark blue and black uniforms were mixed up for up to a quarter of the game |
+| 3 (reported) | 8 new | 29 of 32 | 34 of 37 | Nothing was changed afterward |
+
+After each scoring, those games moved to a tuning set (`seen` in `bench/run.py`), because fixing what they showed means they can't measure anything anymore.
+
+The uniform bug is a good example of why real film is the next step. Every early tuning game happened to be white against red, where the mistake barely shows.
 
 ## Real photos
 

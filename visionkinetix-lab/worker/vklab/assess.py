@@ -36,7 +36,7 @@ def level(good: float, bad: float, minimum: float, target: float, mean_conf: flo
     r = good / n
     lv = "strength" if r > target and lo >= target - .10 else "priority" if r < target and hi <= target + .10 else "developing"
     width = hi - lo
-    cf = "high" if width < .25 and mean_conf >= .75 else "medium" if width < .42 and mean_conf >= .6 else "low"
+    cf = "high" if n >= 25 and width < .2 and mean_conf >= .75 else "medium" if n >= 12 and width < .3 and mean_conf >= .6 else "low"
     return dict(level=lv, confidence=cf, rate=round(r, 3), lo=round(lo, 3), hi=round(hi, 3))
 
 
@@ -45,25 +45,30 @@ def status(o: Observation) -> str:
     return RELIABILITY.get(o.type, {}).get("status", "experimental") if o.clear else "experimental"
 
 
+def measured(o: Observation) -> float:
+    """How often this kind of call was right on the test games. Zero for anything that doesn't count: there is no number to give."""
+    return float(RELIABILITY.get(o.type, {}).get("rate") or 0.) if status(o) == "tested" else 0.
+
+
 def assess(obs: list[Observation], coverage: dict, sport_name: str) -> dict:
     cfg = sport(sport_name); skills = []
     for s in cfg["skills"]:
         mine = [o for o in obs if o.skill == s["id"]]
         use = [o for o in mine if o.polarity and status(o) == "tested"]
         good, bad = sum(o.polarity > 0 for o in use), sum(o.polarity < 0 for o in use)
-        conf = sum(o.conf for o in use) / len(use) if use else 0.
+        conf = sum(measured(o) for o in use) / len(use) if use else 0.
         L = level(good, bad, s["min"], s["target"], conf)
         need = max(0, s["min"] - good - bad)
         unk = sum(o.polarity == 0 and o.type == "shot" for o in mine)
         ex = sum(o.polarity != 0 and status(o) != "tested" for o in mine)
         if L["level"] == "insufficient":
-            why = f"Saw {good + bad} {s['unit']}. Need at least {s['min']} to say anything."
+            why = f"Not enough yet: {good + bad} of the {s['min']} {s['unit']} it takes to say anything."
         else:
             why = f"{good} of {good + bad} {s['unit']} {s['good']}."
         if unk: why += f" {unk} more had no visible result and are not counted."
         skills.append(dict(id=s["id"], label=s["label"], good=good, bad=bad, unknown=unk, experimental=ex, mean_conf=round(conf, 3), need=need, target=s["target"], summary=why, blind=s["blind"], **L))
     rows = []
-    for o in obs: rows.append({**o.json(), "status": status(o)})
+    for o in obs: rows.append({**o.json(), "conf": round(measured(o), 2), "status": status(o)})
     tracked = coverage.get("confirmed_s", 0.)
     withheld = tracked < 20 or coverage.get("number_reads", 0) + coverage.get("human", 0) == 0
     if withheld:

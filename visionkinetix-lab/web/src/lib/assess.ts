@@ -20,7 +20,7 @@ export function level(good: number, bad: number, min: number, target: number, me
   const [lo, hi] = wilson(good, n), r = good / n, width = hi - lo;
   return {
     level: r > target && lo >= target - 0.1 ? "strength" : r < target && hi <= target + 0.1 ? "priority" : "developing",
-    confidence: width < 0.25 && meanConf >= 0.75 ? "high" : width < 0.42 && meanConf >= 0.6 ? "medium" : "low",
+    confidence: n >= 25 && width < 0.2 && meanConf >= 0.75 ? "high" : n >= 12 && width < 0.3 && meanConf >= 0.6 ? "medium" : "low",
     rate: r3(r), lo: r3(lo), hi: r3(hi),
   };
 }

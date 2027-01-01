@@ -36,3 +36,19 @@ def test_one_way_types_pass_only_as_a_pair():
 def test_unclear_calls_are_ignored():
     c = calls((12, 13), (7, 8)); c["wrong"] += 40
     assert verdicts({"shot": c})["shot"]["status"] == "tested"
+
+
+def test_a_report_can_always_be_written_as_json():
+    import json
+    import numpy as np
+    from vklab.sports.base import Observation
+    o = Observation("shot", np.float64(1), np.float64(2.345), "shooting", 1, np.float64(.6), clear=np.float64(3) > 2)
+    assert json.loads(json.dumps(o.json()))["clear"] is True
+
+
+def test_the_confidence_shown_is_measured_not_typed_in(monkeypatch):
+    from vklab import assess as A
+    from vklab.sports.base import Observation
+    monkeypatch.setattr(A, "RELIABILITY", {"shot": {"status": "tested", "rate": .906}, "cut": {"status": "experimental", "rate": 1.}})
+    O = [Observation("shot", 1, 2, "shooting", 1, .5), Observation("shot", 3, 4, "shooting", 1, .5, clear=False), Observation("cut", 5, 6, "off_ball", 1, .5)]
+    R = A.assess(O, dict(confirmed_s=300., number_reads=5, human=0), "basketball"); assert [(o["status"], o["conf"]) for o in R["observations"]] == [("tested", .91), ("experimental", 0.), ("experimental", 0.)]

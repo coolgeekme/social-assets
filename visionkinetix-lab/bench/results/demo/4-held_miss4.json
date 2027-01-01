@@ -1,0 +1,200 @@
+{
+ "sport": "basketball",
+ "coverage": {
+  "duration_s": 85.1,
+  "analyzed_s": 85.1,
+  "confirmed_s": 41.3,
+  "probable_s": 8.0,
+  "number_reads": 40,
+  "human": 0,
+  "cuts": 0,
+  "rim_s": 59.9,
+  "ball_s": 84.9,
+  "player_px": 150.0,
+  "spans": [
+   [
+    15.9,
+    49.5
+   ],
+   [
+    72.3,
+    74.3
+   ],
+   [
+    75.9,
+    84.8
+   ]
+  ],
+  "warnings": [
+   "The athlete was confirmed for only 41 seconds. Treat this as a first look.",
+   "Accuracy was measured on computer-generated games. Real gym film will likely have more mistakes, so check the plays that matter."
+  ]
+ },
+ "skills": [
+  {
+   "id": "shooting",
+   "label": "Shooting",
+   "good": 0,
+   "bad": 0,
+   "unknown": 0,
+   "experimental": 0,
+   "mean_conf": 0.0,
+   "need": 4,
+   "target": 0.38,
+   "summary": "Not enough yet: 0 of the 4 jump shots with a visible result it takes to say anything.",
+   "blind": "Release form, arc and foot set are not measured. The athlete is too small in full-court film.",
+   "level": "insufficient",
+   "confidence": "none",
+   "rate": null,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "finishing",
+   "label": "Finishing",
+   "good": 0,
+   "bad": 0,
+   "unknown": 0,
+   "experimental": 0,
+   "mean_conf": 0.0,
+   "need": 4,
+   "target": 0.52,
+   "summary": "Not enough yet: 0 of the 4 shots at the rim with a visible result it takes to say anything.",
+   "blind": "Which hand, which foot and contact are not measured.",
+   "level": "insufficient",
+   "confidence": "none",
+   "rate": null,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "ball_handling",
+   "label": "Ball handling",
+   "good": 0,
+   "bad": 0,
+   "unknown": 0,
+   "experimental": 0,
+   "mean_conf": 0.0,
+   "need": 4,
+   "target": 0.8,
+   "summary": "Not enough yet: 0 of the 4 dribbling possessions it takes to say anything.",
+   "blind": "Move type and weak-hand use are not measured.",
+   "level": "insufficient",
+   "confidence": "none",
+   "rate": null,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "passing",
+   "label": "Passing",
+   "good": 0,
+   "bad": 0,
+   "unknown": 0,
+   "experimental": 0,
+   "mean_conf": 0.0,
+   "need": 4,
+   "target": 0.8,
+   "summary": "Not enough yet: 0 of the 4 passes it takes to say anything.",
+   "blind": "Passes the athlete could have thrown but didn't are not measured.",
+   "level": "insufficient",
+   "confidence": "none",
+   "rate": null,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "decision_making",
+   "label": "Decision making",
+   "good": 0,
+   "bad": 0,
+   "unknown": 0,
+   "experimental": 0,
+   "mean_conf": 0.0,
+   "need": 5,
+   "target": 0.6,
+   "summary": "Not enough yet: 0 of the 5 shot decisions it takes to say anything.",
+   "blind": "Shot-clock and play-call context are not visible.",
+   "level": "insufficient",
+   "confidence": "none",
+   "rate": null,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "off_ball",
+   "label": "Off-ball movement",
+   "good": 0,
+   "bad": 0,
+   "unknown": 0,
+   "experimental": 0,
+   "mean_conf": 0.0,
+   "need": 5,
+   "target": 0.55,
+   "summary": "Not enough yet: 0 of the 5 off-ball stretches it takes to say anything.",
+   "blind": "Screens are not measured.",
+   "level": "insufficient",
+   "confidence": "none",
+   "rate": null,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "defense",
+   "label": "Defense",
+   "good": 0,
+   "bad": 0,
+   "unknown": 0,
+   "experimental": 0,
+   "mean_conf": 0.0,
+   "need": 5,
+   "target": 0.6,
+   "summary": "Not enough yet: 0 of the 5 on-ball defensive plays it takes to say anything.",
+   "blind": "Help rotations, talk and box-outs are not measured.",
+   "level": "insufficient",
+   "confidence": "none",
+   "rate": null,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "transition",
+   "label": "Transition",
+   "good": 1,
+   "bad": 0,
+   "unknown": 0,
+   "experimental": 0,
+   "mean_conf": 0.974,
+   "need": 3,
+   "target": 0.6,
+   "summary": "Not enough yet: 1 of the 4 full-court runs it takes to say anything.",
+   "blind": "Needs film that follows the ball up the floor or shows the whole court.",
+   "level": "insufficient",
+   "confidence": "none",
+   "rate": null,
+   "lo": null,
+   "hi": null
+  }
+ ],
+ "observations": [
+  {
+   "type": "transition",
+   "t0": 74.6,
+   "t1": 79.0,
+   "skill": "transition",
+   "polarity": 1,
+   "conf": 0.97,
+   "outcome": "ahead",
+   "detail": {
+    "pace_ratio": 1.26
+   },
+   "note": "Ran the floor faster than the group",
+   "clear": true,
+   "status": "tested"
+  }
+ ],
+ "withheld": false,
+ "strengths": [],
+ "priorities": [],
+ "pipeline": "0.1.0"
+}

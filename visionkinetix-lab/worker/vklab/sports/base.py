@@ -23,7 +23,7 @@ class Observation:
     clear: bool = True            # False: the film left real doubt about who or what. Shown, never counted
 
     def json(self) -> dict:
-        d = asdict(self); d["t0"], d["t1"], d["conf"] = round(self.t0, 2), round(self.t1, 2), round(self.conf, 2)
+        d = asdict(self); d["t0"], d["t1"], d["conf"], d["clear"] = round(float(self.t0), 2), round(float(self.t1), 2), round(float(self.conf), 2), bool(self.clear)      # numpy's own types can't be written as JSON
         return d
 
 
