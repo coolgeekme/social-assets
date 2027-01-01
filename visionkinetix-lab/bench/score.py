@@ -191,7 +191,9 @@ def events_all(T: Truth, P, segs, M, base=None) -> dict[str, Counter]:
     for p in T.s.players.values():
         if not any(T.seen(p.pid, t) for t in np.arange(0, T.dur, 1.)): continue
         c = oracle(base, segs, M, p.pid, T.team, T.target)
-        for k, v in match(T.observations(p.pid), Basketball().observe(c)).items(): R[k] += v
+        truth, obs = T.observations(p.pid), Basketball().observe(c)
+        for k, v in match(truth, obs).items(): R[k] += v
+        for k, v in match(truth, [o for o in obs if o.clear]).items(): R[k] += Counter({"clear_" + n: x for n, x in v.items()})      # the only calls the product counts
     return R
 
 

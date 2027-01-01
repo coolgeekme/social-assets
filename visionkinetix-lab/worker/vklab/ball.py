@@ -150,27 +150,37 @@ def reach(ball, box) -> float:
     return dx / .16 + (up / .22) ** 2 + dn / .08 + .25 * abs(ball[0] - cx) / h + size
 
 
-def handlers(P: Percept, people, ball: np.ndarray, leave: float = 5., take: float = 5., swap: float = 14., idle: float = 1.3, floor: float = .8) -> np.ndarray:
-    """(F,) track id controlling the ball, or -1. Viterbi over who could be holding it.
+LEAVE, TAKE, SWAP, IDLE, FLOOR = 5., 5., 14., 1.3, .8       # fitted on the tuning games
 
-    A defender in front of the ball handler is as close to the ball on screen as the handler is.
-    Two things separate them: the ball has to travel to change hands, so a direct swap is expensive,
-    and a bounce lands beside the handler's feet, not the defender's.
-    """
-    F = len(P.t); own = np.full(F, -1); prev: dict[int, float] = {-1: 0.}; back: list[dict[int, int]] = []
+
+def _holding(P: Percept, people, ball: np.ndarray, idle: float, floor: float) -> list[tuple[dict[int, float], float]]:
+    """Per frame: what it costs to say each person has the ball (-1: nobody), and the cost for anyone not listed."""
     H = np.array([np.median([b[3] - b[1] for _, b, _ in p]) if p else np.nan for p in people]); med = np.nanmedian(H) if np.isfinite(H).any() else 120.
-    hit = bounces(P, ball, H, med); near: dict[int, float] = {}
+    hit = bounces(P, ball, H, med); near: dict[int, float] = {}; out = []
     for f, y in hit.items():
         for g in range(f - 4, f + 5): near.setdefault(g, y) if g != f else near.__setitem__(g, y)
-    for f in range(F):
-        if P.cut[f]: prev = {-1: min(prev.values())}
+    for f in range(len(P.t)):
         b = ball[f]; em: dict[int, float] = {}; seen = not np.isnan(b[0])
         if seen:
             for tid, box, _ in people[f]:
                 c = reach(b, box)
                 if f in near: c += floor * min(1.2, max(0., abs(near[f] - box[3]) / (box[3] - box[1]) - .05) / .12 * .6)
                 if c < 1.9: em[tid] = c
-        out = 2.2 if seen and b[3] > 0 else .8; em[-1] = .45 if not seen else idle if em and min(em.values()) < 1.1 else .6
+        em[-1] = .45 if not seen else idle if em and min(em.values()) < 1.1 else .6; out.append((em, 2.2 if seen and b[3] > 0 else .8))
+    return out
+
+
+def handlers(P: Percept, people, ball: np.ndarray, leave: float = LEAVE, take: float = TAKE, swap: float = SWAP, idle: float = IDLE, floor: float = FLOOR) -> np.ndarray:
+    """(F,) track id controlling the ball, or -1. Viterbi over who could be holding it.
+
+    A defender in front of the ball handler is as close to the ball on screen as the handler is.
+    Two things separate them: the ball has to travel to change hands, so a direct swap is expensive,
+    and a bounce lands beside the handler's feet, not the defender's.
+    """
+    F = len(P.t); own = np.full(F, -1); prev: dict[int, float] = {-1: 0.}; back: list[dict[int, int]] = []; E = _holding(P, people, ball, idle, floor)
+    for f in range(F):
+        if P.cut[f]: prev = {-1: min(prev.values())}
+        em, out = E[f]
         ids = set(em) | set(prev); pb = min((i for i in prev if i != -1), key=prev.get, default=None); pn = prev.get(-1, 1e9); cur, bk = {}, {}
         for i in ids:
             opt = [(prev.get(i, 1e9), i)]
@@ -184,3 +194,24 @@ def handlers(P: Percept, people, ball: np.ndarray, leave: float = 5., take: floa
         own[f] = i; i = back[f].get(i, -1)
         if P.cut[f] and f: i = i if i in back[f - 1] else -1
     return own
+
+
+def margins(P: Percept, people, ball: np.ndarray, own: np.ndarray) -> np.ndarray:
+    """(F,) how much worse the whole possession story gets if someone else, or nobody, had the ball in this frame.
+
+    Near zero means it was a coin flip. Only calls with a wide margin are allowed to count toward a skill.
+    """
+    F = len(P.t); E = _holding(P, people, ball, IDLE, FLOOR); out = np.zeros(F)
+    def sweep(order, restart):
+        prev: dict[int, float] = {-1: 0.}; got: list = [None] * F
+        for f in order:
+            if restart(f): prev = {-1: min(prev.values())}
+            em, other = E[f]; pb = min((v for i, v in prev.items() if i != -1), default=1e9); pn = prev.get(-1, 1e9)
+            into = {i: min(prev.get(i, 1e9), pb + LEAVE if i == -1 else min(pn + TAKE, pb + SWAP)) for i in set(em) | set(prev)}
+            cur = {i: v + em.get(i, other) for i, v in into.items()}; m = min(cur.values()); got[f] = (into, cur, m); prev = {i: v - m for i, v in cur.items() if v - m < 30}
+        return got
+    fw = sweep(range(F), lambda f: P.cut[f]); bw = sweep(range(F - 1, -1, -1), lambda f: f + 1 < F and P.cut[f + 1])
+    for f in range(F):
+        A, C = fw[f][1], bw[f][0]; fa, fc = max(A.values()) + 30, max(C.values()) + 30; D = {i: A.get(i, fa) + C.get(i, fc) for i in set(A) | set(C)}; o = int(own[f])
+        out[f] = min((v for i, v in D.items() if i != o), default=fa + fc) - D.get(o, fa + fc)
+    return np.clip(out, -30, 30)

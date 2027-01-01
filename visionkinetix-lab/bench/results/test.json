@@ -1,0 +1,474 @@
+{
+ "meta": {
+  "date": "2027-01-01",
+  "pipeline": "0.1.0",
+  "fps": 15.0,
+  "games": 5,
+  "machine": "4 CPU cores, no GPU, Linux x86_64"
+ },
+ "gate": {
+  "min_calls": 15,
+  "min_right": 0.8
+ },
+ "summary": {
+  "perception": {
+   "person_recall": 0.9577016894028367,
+   "ball_recall": 0.8495234232407219,
+   "ball_wrong": 0.16374123421391334,
+   "rim_recall": 1.0
+  },
+  "athlete": {
+   "visible_s": 282.3333333333333,
+   "confirmed_s": 188.06666666666666,
+   "confirmed_right_s": 185.6,
+   "wrong_player_s": 2.0,
+   "missed_s": 165.73333333333332,
+   "probable_right_s": 14.733333333333334,
+   "mixed_segments": 41.0,
+   "wrong_segments": 0.0,
+   "found": 0.5282732447817837,
+   "right_when_sure": 0.989365473236441
+  },
+  "teammates": {
+   "visible_s": 1568.9333333333334,
+   "confirmed_s": 655.4666666666667,
+   "confirmed_right_s": 639.3333333333334,
+   "wrong_player_s": 11.266666666666666,
+   "missed_s": 1045.3333333333333,
+   "probable_right_s": 129.0,
+   "mixed_segments": 205.0,
+   "wrong_segments": 6.0,
+   "found": 0.3795013850415513,
+   "right_when_sure": 0.9828112286411717
+  },
+  "trials": 30,
+  "ghost_s": 0.0,
+  "ghosts": 15,
+  "events": {
+   "catch": {
+    "tp": 11,
+    "fp": 23,
+    "fn": 41
+   },
+   "contest": {
+    "fn": 26,
+    "fp": 3,
+    "fp_called": 3,
+    "tp": 3,
+    "right": 3
+   },
+   "cut": {
+    "fn": 42,
+    "fp": 5,
+    "fp_called": 5,
+    "tp": 1,
+    "right": 1
+   },
+   "dribble": {
+    "tp": 30,
+    "right": 20,
+    "fn": 16,
+    "fp": 13,
+    "fp_called": 13,
+    "wrong": 10
+   },
+   "drive": {
+    "fn": 4,
+    "tp": 1
+   },
+   "on_ball_defense": {
+    "tp": 26,
+    "right": 24,
+    "fn": 24,
+    "fp": 29,
+    "fp_called": 29,
+    "borderline": 1,
+    "wrong": 1
+   },
+   "pass": {
+    "fn": 42,
+    "tp": 9,
+    "right": 9,
+    "fp": 4,
+    "fp_called": 4
+   },
+   "shot": {
+    "tp": 17,
+    "right": 17,
+    "fn": 17,
+    "fp": 6,
+    "fp_called": 6
+   },
+   "shot_selection": {
+    "tp": 16,
+    "right": 15,
+    "fn": 18,
+    "fp": 5,
+    "fp_called": 5,
+    "wrong": 1
+   },
+   "static": {
+    "fn": 51,
+    "tp": 28,
+    "right": 28,
+    "fp": 16,
+    "fp_called": 16
+   },
+   "transition": {
+    "tp": 270,
+    "right": 184,
+    "fp": 14,
+    "fp_called": 14,
+    "borderline": 86,
+    "fn": 177
+   },
+   "turnover": {
+    "fp": 6,
+    "fp_called": 6,
+    "tp": 3,
+    "right": 3,
+    "fn": 3
+   }
+  },
+  "end_to_end": {
+   "catch": {
+    "tp": 1,
+    "fn": 11
+   },
+   "contest": {
+    "fn": 7,
+    "tp": 2,
+    "right": 2
+   },
+   "cut": {
+    "fn": 1
+   },
+   "dribble": {
+    "fn": 9,
+    "tp": 2,
+    "right": 1,
+    "wrong": 1
+   },
+   "drive": {
+    "fn": 3
+   },
+   "on_ball_defense": {
+    "fn": 10,
+    "fp": 1,
+    "fp_called": 1,
+    "tp": 2,
+    "right": 2
+   },
+   "shot": {
+    "tp": 2,
+    "right": 2,
+    "fn": 4
+   },
+   "shot_selection": {
+    "tp": 2,
+    "right": 2,
+    "fn": 4
+   },
+   "static": {
+    "fn": 4,
+    "fp": 1,
+    "fp_called": 1
+   },
+   "transition": {
+    "fp": 5,
+    "fp_called": 5,
+    "fn": 30,
+    "tp": 1,
+    "right": 1
+   },
+   "turnover": {
+    "fn": 3,
+    "tp": 1,
+    "right": 1
+   }
+  },
+  "timing": {
+   "film_s": 390.133333,
+   "perceive_s": 821.7748627662659,
+   "identify_s": 156.79823541641235,
+   "events_s": 6.283660888671875,
+   "seconds_per_film_second": 2.524410696974078,
+   "half_hour_half_hours": 1.3463523717195083,
+   "cloud_usd_per_half": 0.22887990319231644
+  }
+ },
+ "verdicts": {
+  "catch": {
+   "status": "experimental",
+   "right": 11,
+   "calls": 34,
+   "rate": 0.324,
+   "lo": 0.231,
+   "found": 11,
+   "truth": 52,
+   "recall": 0.212
+  },
+  "contest": {
+   "status": "experimental",
+   "right": 3,
+   "calls": 6,
+   "rate": 0.5,
+   "lo": 0.268,
+   "found": 3,
+   "truth": 29,
+   "recall": 0.103
+  },
+  "cut": {
+   "status": "experimental",
+   "right": 1,
+   "calls": 6,
+   "rate": 0.167,
+   "lo": 0.051,
+   "found": 1,
+   "truth": 43,
+   "recall": 0.023
+  },
+  "dribble": {
+   "status": "experimental",
+   "right": 20,
+   "calls": 43,
+   "rate": 0.465,
+   "lo": 0.371,
+   "found": 30,
+   "truth": 46,
+   "recall": 0.652
+  },
+  "drive": {
+   "status": "experimental",
+   "right": 1,
+   "calls": 1,
+   "rate": 1.0,
+   "lo": 0.378,
+   "found": 1,
+   "truth": 5,
+   "recall": 0.2
+  },
+  "on_ball_defense": {
+   "status": "experimental",
+   "right": 24,
+   "calls": 54,
+   "rate": 0.444,
+   "lo": 0.361,
+   "found": 26,
+   "truth": 50,
+   "recall": 0.52
+  },
+  "pass": {
+   "status": "experimental",
+   "right": 9,
+   "calls": 13,
+   "rate": 0.692,
+   "lo": 0.515,
+   "found": 9,
+   "truth": 51,
+   "recall": 0.176
+  },
+  "shot": {
+   "status": "experimental",
+   "right": 17,
+   "calls": 23,
+   "rate": 0.739,
+   "lo": 0.609,
+   "found": 17,
+   "truth": 34,
+   "recall": 0.5
+  },
+  "shot_selection": {
+   "status": "experimental",
+   "right": 15,
+   "calls": 21,
+   "rate": 0.714,
+   "lo": 0.576,
+   "found": 16,
+   "truth": 34,
+   "recall": 0.471
+  },
+  "static": {
+   "status": "experimental",
+   "right": 28,
+   "calls": 44,
+   "rate": 0.636,
+   "lo": 0.54,
+   "found": 28,
+   "truth": 79,
+   "recall": 0.354
+  },
+  "transition": {
+   "status": "tested",
+   "right": 184,
+   "calls": 198,
+   "rate": 0.929,
+   "lo": 0.902,
+   "found": 270,
+   "truth": 447,
+   "recall": 0.604
+  },
+  "turnover": {
+   "status": "experimental",
+   "right": 3,
+   "calls": 9,
+   "rate": 0.333,
+   "lo": 0.172,
+   "found": 3,
+   "truth": 6,
+   "recall": 0.5
+  }
+ },
+ "games": [
+  {
+   "name": "test_follow",
+   "athlete": {
+    "visible_s": 66.53333333333333,
+    "confirmed_s": 36.6,
+    "confirmed_right_s": 36.266666666666666,
+    "wrong_player_s": 0.06666666666666667,
+    "wrong_segments": 0,
+    "missed_s": 47.8,
+    "probable_right_s": 0.0,
+    "mixed_segments": 8,
+    "recall": 0.281563126252505,
+    "precision": 0.9981785063752276
+   },
+   "perception": {
+    "person_recall": 0.9636077195746356,
+    "ball_recall": 0.9033361847733106,
+    "ball_wrong": 0.10303928836174944,
+    "rim_recall": 1.0,
+    "persons": 12695,
+    "balls": 1169,
+    "rims": 948
+   },
+   "timing": {
+    "film_s": 90.2,
+    "perceive_s": 179.09881019592285,
+    "identify_s": 33.59989023208618,
+    "events_s": 1.27044677734375
+   }
+  },
+  {
+   "name": "test_cuts",
+   "athlete": {
+    "visible_s": 51.733333333333334,
+    "confirmed_s": 41.93333333333333,
+    "confirmed_right_s": 41.86666666666667,
+    "wrong_player_s": 0.06666666666666667,
+    "wrong_segments": 0,
+    "missed_s": 20.666666666666668,
+    "probable_right_s": 3.1333333333333333,
+    "mixed_segments": 5,
+    "recall": 0.6005154639175257,
+    "precision": 0.9984101748807631
+   },
+   "perception": {
+    "person_recall": 0.9673024523160763,
+    "ball_recall": 0.9276595744680851,
+    "ball_wrong": 0.10727611940298508,
+    "rim_recall": 1.0,
+    "persons": 10276,
+    "balls": 940,
+    "rims": 762
+   },
+   "timing": {
+    "film_s": 71.933333,
+    "perceive_s": 143.44408988952637,
+    "identify_s": 24.218737363815308,
+    "events_s": 0.910076379776001
+   }
+  },
+  {
+   "name": "test_wide",
+   "athlete": {
+    "visible_s": 50.8,
+    "confirmed_s": 21.8,
+    "confirmed_right_s": 21.466666666666665,
+    "wrong_player_s": 0.26666666666666666,
+    "wrong_segments": 0,
+    "missed_s": 38.46666666666667,
+    "probable_right_s": 3.1333333333333333,
+    "mixed_segments": 11,
+    "recall": 0.24278215223097113,
+    "precision": 0.9877675840978594
+   },
+   "perception": {
+    "person_recall": 0.9341149113457998,
+    "ball_recall": 0.6663157894736842,
+    "ball_wrong": 0.27414903403863844,
+    "rim_recall": 1.0,
+    "persons": 10321,
+    "balls": 950,
+    "rims": 2174
+   },
+   "timing": {
+    "film_s": 72.466667,
+    "perceive_s": 150.9219048023224,
+    "identify_s": 23.02683424949646,
+    "events_s": 1.7338976860046387
+   }
+  },
+  {
+   "name": "test_turn",
+   "athlete": {
+    "visible_s": 53.733333333333334,
+    "confirmed_s": 34.4,
+    "confirmed_right_s": 33.8,
+    "wrong_player_s": 0.6,
+    "wrong_segments": 0,
+    "missed_s": 35.93333333333333,
+    "probable_right_s": 0.13333333333333333,
+    "mixed_segments": 9,
+    "recall": 0.33126550868486354,
+    "precision": 0.9825581395348837
+   },
+   "perception": {
+    "person_recall": 0.9612502284774265,
+    "ball_recall": 0.8733766233766234,
+    "ball_wrong": 0.2099400171379606,
+    "rim_recall": 1.0,
+    "persons": 10942,
+    "balls": 924,
+    "rims": 438
+   },
+   "timing": {
+    "film_s": 78.0,
+    "perceive_s": 177.48319506645203,
+    "identify_s": 32.803792238235474,
+    "events_s": 1.16689133644104
+   }
+  },
+  {
+   "name": "test_turn2",
+   "athlete": {
+    "visible_s": 59.53333333333333,
+    "confirmed_s": 53.333333333333336,
+    "confirmed_right_s": 52.199999999999996,
+    "wrong_player_s": 1.0,
+    "wrong_segments": 0,
+    "missed_s": 22.866666666666667,
+    "probable_right_s": 8.333333333333334,
+    "mixed_segments": 8,
+    "recall": 0.6159014557670772,
+    "precision": 0.98125
+   },
+   "perception": {
+    "person_recall": 0.960489604896049,
+    "ball_recall": 0.8660337552742616,
+    "ball_wrong": 0.13891285591026747,
+    "rim_recall": 1.0,
+    "persons": 11111,
+    "balls": 948,
+    "rims": 401
+   },
+   "timing": {
+    "film_s": 77.533333,
+    "perceive_s": 170.82686281204224,
+    "identify_s": 43.14898133277893,
+    "events_s": 1.2023487091064453
+   }
+  }
+ ]
+}

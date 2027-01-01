@@ -72,9 +72,9 @@ test("the report shows timed plays and proof of deletion", async () => {
 
 test("feed, skills, drills and dashboard work", async () => {
   await page.goto("/feed"); await shot(page, "08-feed"); await expect(page.getByText("Why this:").first()).toBeVisible();
-  await page.goto("/skills"); await shot(page, "09-skills"); await expect(page.getByRole("heading").first()).toBeVisible();
+  await page.goto("/skills"); await expect(page.getByText("Nothing measured yet")).toHaveCount(0); await shot(page, "09-skills"); await expect(page.getByRole("heading").first()).toBeVisible();
   await page.goto("/drills"); await shot(page, "10-drills"); await expect(page.getByText(/per week|a week|times/i).first()).toBeVisible();
-  await page.goto("/home"); await shot(page, "11-home"); await expect(page.getByRole("heading").first()).toBeVisible();
+  await page.goto("/home"); await expect(page.locator("dd").nth(1)).not.toHaveText("0:00"); await shot(page, "11-home"); await expect(page.getByRole("heading").first()).toBeVisible();
 });
 
 test("another family can't see it", async ({ browser }) => {

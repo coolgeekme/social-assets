@@ -36,8 +36,9 @@ export async function uploadFilm(filmId: string, file: File, signal: AbortSignal
           const r = await fetch(urls.get(n)!, { method: "PUT", body: blob, signal });
           if (!r.ok) { urls.delete(n); throw new ApiError("Storage refused a part.", r.status); }
         } else {
-          const buf = await blob.arrayBuffer(), sum = crypto.subtle ? hex(await crypto.subtle.digest("SHA-256", buf)) : null;
-          const r = await fetch(`/api/uploads/${b.upload_id}/parts/${n}`, { method: "PUT", body: buf, signal, headers: { "content-type": "application/octet-stream", ...(sum ? { "x-part-sha256": sum } : {}) } });
+          // Send the slice, not the bytes just read for the checksum: the browser then streams it from disk and keeps no copy.
+          const sum = crypto.subtle ? hex(await crypto.subtle.digest("SHA-256", await blob.arrayBuffer())) : null;
+          const r = await fetch(`/api/uploads/${b.upload_id}/parts/${n}`, { method: "PUT", body: blob, signal, headers: { "content-type": "application/octet-stream", ...(sum ? { "x-part-sha256": sum } : {}) } });
           if (!r.ok) { const j = await r.json().catch(() => ({})); throw new ApiError(j.error ?? "A part failed.", r.status, j.code); }
         }
         done += size(n); tick("sending"); return;

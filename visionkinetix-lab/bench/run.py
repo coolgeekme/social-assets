@@ -32,8 +32,10 @@ from vklab.sports.basketball import Basketball, Ctx             # noqa: E402
 from vklab.video import probe                                   # noqa: E402
 
 GAMES = {  # name: (preset, seed, possessions)
-    "dev": {"dev_follow": ("follow", 11, 8), "dev_cuts": ("cuts", 21, 8), "dev_turn": ("turnovers", 41, 10)},
-    "test": {"test_follow": ("follow", 12, 10), "test_cuts": ("cuts", 22, 8), "test_wide": ("wide", 32, 8), "test_turn": ("turnovers", 42, 10), "test_turn2": ("turnovers", 43, 10)},
+    "dev": {"dev_follow": ("follow", 11, 8), "dev_cuts": ("cuts", 21, 8), "dev_turn": ("turnovers", 41, 10),
+            "dev_wide": ("wide", 31, 8), "dev_follow2": ("follow", 13, 10), "dev_turn2": ("turnovers", 44, 10)},
+    "test": {"test_follow": ("follow", 12, 10), "test_cuts": ("cuts", 22, 8), "test_wide": ("wide", 32, 8), "test_turn": ("turnovers", 42, 10), "test_turn2": ("turnovers", 43, 10),
+             "test_follow3": ("follow", 14, 10), "test_cuts3": ("cuts", 24, 10), "test_wide3": ("wide", 34, 10), "test_turn3": ("turnovers", 45, 10), "test_follow4": ("follow", 15, 10)},
 }
 GATE = dict(min_calls=15, min_right=.80)     # a play type counts toward skills only if it clears both, on held-out games
 HOURLY = .17                                 # USD, a 4-core general-purpose cloud VM; assumption, see docs/BENCHMARK.md
@@ -88,7 +90,7 @@ def evaluate(name: str, v: Path, poss: int, root: Path, fps: float) -> dict:
 
 def pool(R: list[dict]) -> dict:
     def total(key): t = defaultdict(Counter); [t[k].update(v) for r in R for k, v in r[key].items()]; return {k: dict(v) for k, v in sorted(t.items())}
-    def ident(L): s = {k: float(sum(x[k] for x in L)) for k in ("visible_s", "confirmed_s", "confirmed_right_s", "wrong_player_s", "missed_s", "probable_right_s", "mixed_segments", "wrong_segments")}; s["found"] = s["confirmed_right_s"] / max(1e-9, s["confirmed_right_s"] + s["missed_s"]); s["right_when_sure"] = 1 - s["wrong_player_s"] / max(1e-9, s["confirmed_s"]); return s
+    def ident(L): s = {k: float(sum(x[k] for x in L)) for k in ("visible_s", "confirmed_s", "confirmed_right_s", "wrong_player_s", "missed_s", "probable_right_s", "mixed_segments", "wrong_segments")}; s["found"] = 1 - s["missed_s"] / max(1e-9, s["visible_s"]); s["right_when_sure"] = 1 - s["wrong_player_s"] / max(1e-9, s["confirmed_s"]); return s
     p = {k: float(np.average([r["perception"][k] for r in R], weights=[r["perception"][w] for r in R])) for k, w in (("person_recall", "persons"), ("ball_recall", "balls"), ("ball_wrong", "balls"), ("rim_recall", "rims"))}
     t = {k: float(sum(r["timing"][k] for r in R)) for k in ("film_s", "perceive_s", "identify_s", "events_s")}; x = (t["perceive_s"] + t["identify_s"] + t["events_s"]) / t["film_s"]
     return dict(perception=p, athlete=ident([r["athlete"] for r in R]), teammates=ident([m for r in R for m in r["teammates"]]), trials=sum(len(r["teammates"]) for r in R) + len(R), ghost_s=float(sum(sum(r["ghost_s"]) for r in R)), ghosts=sum(len(r["ghost_s"]) for r in R),
@@ -100,9 +102,10 @@ def verdicts(E: dict) -> dict:
     out = {}
     for k, c in E.items():
         g = lambda n: c.get(n, 0); found, truth = g("tp"), g("tp") + g("fn"); neutral = k in ("catch", "drive")
-        right, calls = (found, found + g("fp")) if neutral else (g("right"), g("right") + g("wrong") + g("fp_called"))
+        score = lambda q: (g(q + "tp"), g(q + "tp") + g(q + "fp")) if neutral else (g(q + "right"), g(q + "right") + g(q + "wrong") + g(q + "fp_called"))
+        (right, calls), (aright, acalls) = score("clear_"), score("")
         r = right / calls if calls else None; lo = wilson(right, calls)[0] if calls else None; ok = calls >= GATE["min_calls"] and r >= GATE["min_right"]
-        out[k] = dict(status="tested" if ok else "experimental", right=right, calls=calls, rate=None if r is None else round(r, 3), lo=None if lo is None else round(lo, 3), found=found, truth=truth, recall=round(found / truth, 3) if truth else None)
+        out[k] = dict(status="tested" if ok else "experimental", right=right, calls=calls, rate=None if r is None else round(r, 3), lo=None if lo is None else round(lo, 3), all_right=aright, all_calls=acalls, found=found, truth=truth, recall=round(found / truth, 3) if truth else None)
     return out
 
 
@@ -113,8 +116,8 @@ def report(split: str, S: dict, V: dict, meta: dict) -> str:
          f"| Time on film | {a['visible_s']:.0f} s | {m['visible_s']:.0f} s |", f"| Found and confirmed | {p(a['found'])} | {p(m['found'])} |", f"| Missed or unsure | {a['missed_s']:.0f} s | {m['missed_s']:.0f} s |", f"| **Wrong player confirmed** | {a['wrong_player_s']:.1f} s ({1 - a['right_when_sure']:.1%}) | {m['wrong_player_s']:.1f} s ({1 - m['right_when_sure']:.1%}) |",
          f"| Segments mostly the wrong player | {a['wrong_segments']:.0f} | {m['wrong_segments']:.0f} |", "", f"Asked {S['ghosts']} times for a jersey number nobody wears: {S['ghost_s']:.1f} s confirmed (should be 0).", "",
          "## What was seen", "", "| Players | Ball | Ball placed wrong | Rim |", "|---|---|---|---|", f"| {p(q['person_recall'])} found | {p(q['ball_recall'])} found | {p(q['ball_wrong'])} of placements | {p(q['rim_recall'])} found |", "",
-         "## Plays", "", f"Scored on all players with known identity. A type counts toward skills only with at least {GATE['min_calls']} calls and {GATE['min_right']:.0%} of them right.", "", "| Play | Happened | Seen | Calls right | At worst (80%) | Counts? |", "|---|---|---|---|---|---|"]
-    for k, v in V.items(): L.append(f"| {k.replace('_', ' ')} | {v['truth']} | {v['found']} ({p(v['recall'])}) | {v['right']} of {v['calls']} ({p(v['rate'])}) | {p(v['lo'])} | {'yes' if v['status'] == 'tested' else 'no'} |")
+         "## Plays", "", f"Scored on all players with known identity. Every call is shown to the athlete, but only clear-cut ones can count, and only if the type has at least {GATE['min_calls']} clear calls here with {GATE['min_right']:.0%} of them right.", "", "| Play | Happened | Seen | All calls right | Clear calls right | At worst (80%) | Counts? |", "|---|---|---|---|---|---|---|"]
+    for k, v in V.items(): L.append(f"| {k.replace('_', ' ')} | {v['truth']} | {v['found']} ({p(v['recall'])}) | {v['all_right']} of {v['all_calls']} | {v['right']} of {v['calls']} ({p(v['rate'])}) | {p(v['lo'])} | {'yes' if v['status'] == 'tested' else 'no'} |")
     L += ["", "## Time and cost", "", "| | |", "|---|---|", f"| Compute per second of film | {t['seconds_per_film_second']:.2f} s |", f"| A 32-minute half | {t['half_hour_half_hours']:.1f} hours |", "| On your own computer | $0 in fees |", f"| Same CPU in the cloud | about ${t['cloud_usd_per_half']:.2f} at ${HOURLY:.2f} an hour (assumed price) |", ""]
     return "\n".join(L)
 

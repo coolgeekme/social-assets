@@ -14,7 +14,7 @@ export default async function Skills() {
   return (
     <Page>
       <PageHead title="Skills">{n ? <>From {n} {n === 1 ? "film" : "films"}. Recent games count more. {athlete.is_demo && <DemoTag text="Demo data" />}</> : undefined}</PageHead>
-      {!n ? <Empty title="Nothing measured yet" action={<Link href="/film" className="btn-red">Go to film</Link>}>Skills fill in once a film is analyzed. We only grade what we can see, so some may stay blank.</Empty> : (
+      {!n ? <Empty title={games.length ? "Not enough film to grade" : "Nothing measured yet"} action={<Link href="/film" className="btn-red">Go to film</Link>}>{games.length ? `${games.length === 1 ? "The film" : "The films"} so far didn’t show ${athlete.name} clearly for long enough. A longer recording where the jersey number is readable will fix that.` : "Skills fill in once a film is analyzed. We only grade what we can see, so some may stay blank."}</Empty> : (
         <><MeterKey /><ul className="mt-3 divide-y divide-line border-y border-line">
           {[...states].sort((a, b) => rank[a.level] - rank[b.level]).map((s) => {
             const E = ev.filter((e) => e.skill === s.skill.id), tot = s.good + s.bad;

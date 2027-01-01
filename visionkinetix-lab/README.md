@@ -37,7 +37,43 @@ Create a parent account, add the athlete, then submit a film. To look around fir
 
 ## What works
 
-@@MATRIX@@
+### Works, and has been tested
+
+| Part | How it was tested |
+|---|---|
+| Parent and athlete accounts, invites, athlete profile | Automated browser test, plus a check that one family can't open another's film |
+| Upload that resumes | @@SOAK@@ |
+| Film analysis with real progress | Automated browser test with a real film, start to finish |
+| One-time "which one is yours?" question | Same test. It only appears when the jersey couldn't be read well enough |
+| Film and frames deleted after the report | Checked on disk after success, cancel and a crash. If a job fails, the film is kept for a day so you can retry, then deleted |
+| Skill levels, feed, drills and goals built from plays | Automated tests, plus three computer-generated games |
+
+### Accuracy on computer-generated games
+
+@@ACC@@
+
+### Built, but not proven
+
+| Part | What's missing |
+|---|---|
+| Accuracy on real gym film | No labeled real games scored yet |
+| Dropbox and Google Drive links | Tested against a stand-in server, not the real sites |
+| Online storage (S3) | Tested against an emulator, not a real bucket |
+| YouTube videos in the feed | Chosen from search results. This machine couldn't reach YouTube, so run `npm run verify:content` once. It hides any that are gone or can't be embedded |
+| Vercel and Neon | Not deployed |
+| Full-length games | The longest film analyzed end to end was 78 seconds |
+
+### Not possible yet
+
+| Part | Why |
+|---|---|
+| Analyzing a YouTube or Hudl link directly | Neither lets other apps download the video. The link is saved and the app asks for the original file |
+| Shooting form | Pose estimation was too imprecise at game-film size. [Numbers](docs/BENCHMARK.md#pose-estimation) |
+| Pickleball and swimming | The sport is a plug-in, but only basketball has been written |
+
+### Demo data
+
+The demo family is marked "Demo data" on every screen. Its reports are real analyzer output on computer-generated games, not invented numbers. No real person is in it.
 
 ## Tests
 

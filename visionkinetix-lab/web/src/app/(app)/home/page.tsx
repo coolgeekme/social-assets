@@ -15,14 +15,14 @@ export default async function Home() {
   const [{ states, games }, F, wk, mins, goals] = await Promise.all([
     skillStates(athlete), films(athlete.id),
     one<{ n: number; days: number }>("select count(*)::int as n, count(distinct at::date)::int as days from drill_logs where athlete_id = $1 and at > now() - interval '7 days'", [athlete.id]),
-    one<{ s: number }>("select coalesce(sum((coverage->>'confirmed_s')::real), 0)::real as s from assessments where athlete_id = $1 and not withheld", [athlete.id]),
+    one<{ s: number }>("select coalesce(sum((coverage->>'confirmed_s')::real), 0)::real as s from assessments where athlete_id = $1", [athlete.id]),
     q<{ open: number; hit: number }>("select count(*) filter (where reached_at is null)::int as open, count(*) filter (where reached_at is not null)::int as hit from goals where athlete_id = $1", [athlete.id]),
   ]);
   const top = states.find((s) => s.level === "priority" && s.rate! - s.skill.target === Math.min(...states.filter((x) => x.level === "priority").map((x) => x.rate! - x.skill.target))), good = states.filter((s) => s.level === "strength"), moved = states.filter((s) => s.history.filter((h) => h.rate !== null).length > 1), open = F.find((f) => !["ready", "canceled"].includes(f.status));
-  if (!F.length) return <Page><PageHead title={`${athlete.name}'s progress`} /><Empty title="Starts with one game" action={user.role === "parent" ? <Link href="/film/new" className="btn-red">Add film</Link> : undefined}>After the first film you&apos;ll see what to work on. After the second you&apos;ll see whether it&apos;s changing.</Empty></Page>;
+  if (!F.length) return <Page><PageHead title={`${athlete.name}’s progress`} /><Empty title="Starts with one game" action={user.role === "parent" ? <Link href="/film/new" className="btn-red">Add film</Link> : undefined}>After the first film you&apos;ll see what to work on. After the second you&apos;ll see whether it&apos;s changing.</Empty></Page>;
   return (
     <Page wide>
-      <PageHead title={`${athlete.name}'s progress`}>{athlete.is_demo ? <DemoTag text="Demo data from synthetic games" /> : undefined}</PageHead>
+      <PageHead title={`${athlete.name}’s progress`}>{athlete.is_demo ? <DemoTag text="Demo data from synthetic games" /> : undefined}</PageHead>
       {open && <Link href={`/film/${open.id}`} className="mb-8 flex min-h-14 items-center justify-between gap-4 rounded-sm border border-line2 px-4 hover:bg-card"><b className="truncate">{open.title}</b><FilmStatus f={open} /></Link>}
       <section className="grid-bg card p-6 sm:p-8" aria-label="Main focus">
         {top ? <><LevelTag level="priority" /><h2 className="mt-2 text-5xl sm:text-6xl">{top.skill.label}</h2><p className="mt-3 max-w-prose">{reason(top)}</p><div className="mt-5 flex flex-wrap gap-3"><Link href="/feed" className="btn-red">Open training feed</Link><Link href="/skills" className="btn-line">See the plays</Link></div></>

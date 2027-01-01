@@ -20,6 +20,7 @@ class Observation:
     outcome: str | None = None    # e.g. made / missed / unknown
     detail: dict = field(default_factory=dict)
     note: str = ""
+    clear: bool = True            # False: the film left real doubt about who or what. Shown, never counted
 
     def json(self) -> dict:
         d = asdict(self); d["t0"], d["t1"], d["conf"] = round(self.t0, 2), round(self.t1, 2), round(self.conf, 2)

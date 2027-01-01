@@ -31,7 +31,7 @@ export function DrillCard({ d, skill, why, goal, logs, week }: { d: Drill; skill
             </form>
           </>
         ) : (
-          <div className="mt-2 flex items-center justify-between gap-3"><p>Goal: <b className="num">{g}</b>{m.of ? ` of ${m.of}` : ` ${m.unit}`}, {d.per_week} times a week</p><button className="btn-red" disabled={busy} onClick={() => void act(() => api("/api/goals", "POST", { drill_id: d.id, per_week: d.per_week, goal: g }))}><Target aria-hidden className="size-4" />Add to my plan</button></div>
+          <div className="mt-2 flex items-center justify-between gap-3"><p>Goal: <b className="num">{g}</b>{m.of ? ` of ${m.of}` : ` ${m.unit}`}, {d.per_week} times a week</p><button className="btn-red shrink-0 whitespace-nowrap" disabled={busy} onClick={() => void act(() => api("/api/goals", "POST", { drill_id: d.id, per_week: d.per_week, goal: g }))}><Target aria-hidden className="size-4" />Add to my plan</button></div>
         )}
         <div className="mt-2"><Problem>{err}</Problem></div>
       </div>

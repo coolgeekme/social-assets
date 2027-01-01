@@ -11,7 +11,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from ..ball import Rim, handlers, link_ball, people_by_frame, reach, rim_tracks
+from ..ball import Rim, handlers, margins, link_ball, people_by_frame, reach, rim_tracks
 from ..camera import warp
 from ..identity import CONFIRMED, Segment
 from ..perceive import Percept
@@ -19,6 +19,7 @@ from .base import Observation
 
 
 BASKET_MEMORY_S = 10      # camera motion adds up small errors, so a basket's spot is trusted this long after it was last seen
+CLEAR_S = 2.2         # a possession shorter than this is too easy to misread to count
 DEPTH = 1.8      # from a normal stand, one step toward the camera moves the feet about 1/1.8 as far as one step sideways
 
 
@@ -50,7 +51,7 @@ class Ctx:
     def __init__(self, P: Percept, segs: list[Segment]):
         self.P, self.fps = P, P.fps
         self.people = people_by_frame(P); self.rims = rim_tracks(P)
-        self.ball = link_ball(P, self.people); self.own = handlers(P, self.people, self.ball)
+        self.ball = link_ball(P, self.people); self.own = handlers(P, self.people, self.ball); self.margin = margins(P, self.people, self.ball, self.own)
         F = len(P.t); self.target = np.full(F, -1); self.team: dict[tuple[int, int], int] = {}
         self.box: dict[int, dict[int, tuple]] = {}
         self._team = {}
@@ -189,6 +190,15 @@ class Ctx:
         """Two tracks are surely two people only if both were on screen at the same time."""
         A, B = self.box.get(a, {}), self.box.get(b, {}); return any(f in A and f in B for f in range(lo, hi + 1))
 
+    def sure(self, *runs: Run | None, need: float = 4.5) -> bool:
+        """Was it clear-cut who had the ball in all of these?"""
+        return all(r is not None and float(np.median(self.margin[r.a:r.b + 1])) >= need for r in runs)
+
+    def sure_shot(self, s: Shot) -> bool:
+        """Was it clear-cut who let it go, and was the ball in view for most of its flight?"""
+        k = int(.5 * self.fps); z = s.f_rim or s.f_rel
+        return s.tid >= 0 and float(np.median(self.margin[max(0, s.f_rel - k):s.f_rel] if s.f_rel else [0.])) >= 3 and np.mean([not np.isnan(b[0]) and b[3] > 0 for b in self.ball[s.f_rel:z + 1]]) >= .5
+
     def flight(self, r: Run, n: Run) -> float:
         """How far the ball travelled from one player's hands to another's, in body heights. 0 unless it was really seen
         going: two people on screen together, a believable speed, and the ball out of both players' reach on the way."""
@@ -310,26 +320,26 @@ class Basketball:
         b = c.bx(r.tid, r.a); dur = (r.b - r.a) / fps; bounces = self._dribbles(c, r)
         drive = self._drive(c, r)
         if pv is not None and c.team_of(pv.tid, pv.b) == 0 and .0 < (r.a - pv.b) / fps < 1.3 and c.both_seen(r.tid, pv.tid, pv.b - int(.5 * fps), r.a + int(.5 * fps)):
-            out.append(Observation("catch", T[pv.b], T[r.a], "off_ball", 0, .6, detail={"from_tid": pv.tid}, note="Received a pass"))
+            out.append(Observation("catch", T[pv.b], T[r.a], "off_ball", 0, .6, detail={"from_tid": pv.tid}, note="Received a pass", clear=c.sure(pv, r)))
         if bounces >= 2:
             lost = nx is not None and s is None and c.team_of(nx.tid, nx.a) == 1 and (nx.a - r.b) / fps < 1.2 and not any(q.f_rel >= r.a and q.f_rel <= nx.a for q in c.shots)
             out.append(Observation("dribble", T[r.a], T[r.b], "ball_handling", -1 if lost else 1, .55 if lost else .6,
                                    "lost" if lost else "kept", {"bounces": bounces, "seconds": round(dur, 1)},
-                                   f"{bounces} dribbles, " + ("possession went to the other team" if lost else "kept control")))
-        if drive: out.append(Observation("drive", T[drive[0]], T[drive[1]], "finishing" if s and s.near_rim else "decision_making", 0, .6, detail={"gain_h": round(drive[2], 2)}, note="Attacked the rim off the dribble"))
+                                   f"{bounces} dribbles, " + ("possession went to the other team" if lost else "kept control"), clear=dur >= CLEAR_S and c.sure(r) and (not lost or c.sure(nx))))
+        if drive: out.append(Observation("drive", T[drive[0]], T[drive[1]], "finishing" if s and s.near_rim else "decision_making", 0, .6, detail={"gain_h": round(drive[2], 2)}, note="Attacked the rim off the dribble", clear=c.sure(r)))
         if s is not None:
             k = "finishing" if s.near_rim else "shooting"; w = {"made": 1, "missed": -1}.get(s.outcome, 0)
             g = self._contest(c, r.tid, s.f_rel); d = dict(dist_h=round(s.dist_h, 2), contest_h=g, after_dribbles=bounces)
             out.append(Observation("shot", T[s.f_rel], T[s.f_rim] if s.f_rim else T[s.f_rel], k, w, s.conf if w else .5, s.outcome, d,
-                                   ("Shot at the rim" if s.near_rim else "Jump shot") + {"made": " went in", "missed": " missed", "unknown": ", result not visible"}[s.outcome]))
+                                   ("Shot at the rim" if s.near_rim else "Jump shot") + {"made": " went in", "missed": " missed", "unknown": ", result not visible"}[s.outcome], clear=c.sure_shot(s)))
             if g is not None and not s.near_rim:
                 good = g > 1.0
-                out.append(Observation("shot_selection", T[s.f_rel], T[s.f_rel], "decision_making", 1 if good else -1, .5 if .8 < g < 1.2 else .6, "open" if good else "contested", {"contest_h": g}, "Took an open look" if good else "Shot with a defender close"))
+                out.append(Observation("shot_selection", T[s.f_rel], T[s.f_rel], "decision_making", 1 if good else -1, .5 if .8 < g < 1.2 else .6, "open" if good else "contested", {"contest_h": g}, "Took an open look" if good else "Shot with a defender close", clear=c.sure_shot(s) and not .8 < g < 1.2))
         elif nx is not None and (nx.a - r.b) / fps < 1.4 and not any(c.P.cut[r.b:nx.a + 1]) and not any(r.b - .6 * fps <= q.f_rel <= nx.a for q in c.shots):
             gap = c.flight(r, nx)
             tm = c.team_of(nx.tid, nx.a)
-            if gap > .8 and tm == 0: out.append(Observation("pass", T[r.b], T[nx.a], "passing", 1, .65, "completed", {"gap_h": round(gap, 2), "after_drive": bool(drive)}, "Completed a pass" + (" out of a drive" if drive else "")))
-            elif gap > 1.0 and tm == 1: out.append(Observation("turnover", T[r.b], T[nx.a], "passing", -1, .5, "intercepted", {"gap_h": round(gap, 2)}, "Ball went from the athlete to an opponent"))
+            if gap > .8 and tm == 0: out.append(Observation("pass", T[r.b], T[nx.a], "passing", 1, .65, "completed", {"gap_h": round(gap, 2), "after_drive": bool(drive)}, "Completed a pass" + (" out of a drive" if drive else ""), clear=c.sure(r, nx)))
+            elif gap > 1.0 and tm == 1: out.append(Observation("turnover", T[r.b], T[nx.a], "passing", -1, .5, "intercepted", {"gap_h": round(gap, 2)}, "Ball went from the athlete to an opponent", clear=c.sure(r, nx)))
         return out
 
     @staticmethod
@@ -383,12 +393,12 @@ class Basketball:
         if rs is not None:
             good = rs >= .7
             if good or rs <= .45:
-                out.append(Observation("on_ball_defense", t0, t1, "defense", 1 if good else -1, .6, "contained" if good else "beaten", d, "Stayed between the ball and the rim" if good else "Ball handler got to the rim side"))
+                out.append(Observation("on_ball_defense", t0, t1, "defense", 1 if good else -1, .6, "contained" if good else "beaten", d, "Stayed between the ball and the rim" if good else "Ball handler got to the rim side", clear=t1 - t0 >= CLEAR_S and c.sure(r)))
         if s is not None and c.target[s.f_rel] >= 0:
             b, o = c.bx(c.target[s.f_rel], s.f_rel), c.bx(r.tid, s.f_rel)
             if c.whole(b) and c.whole(o):
                 g = math.hypot((b[0] + b[2] - o[0] - o[2]) / 2, DEPTH * (b[3] - o[3])) / (o[3] - o[1]); ok = g < .95
-                out.append(Observation("contest", T[s.f_rel], T[s.f_rim or s.f_rel], "defense", 1 if ok else -1, .6, "contested" if ok else "late", dict(gap_h=round(g, 2), opponent_shot=s.outcome), "Contested the shot" if ok else "Closed out late on the shot"))
+                out.append(Observation("contest", T[s.f_rel], T[s.f_rim or s.f_rel], "defense", 1 if ok else -1, .6, "contested" if ok else "late", dict(gap_h=round(g, 2), opponent_shot=s.outcome), "Contested the shot" if ok else "Closed out late on the shot", clear=c.sure_shot(s)))
         return out
 
     # -- a teammate has the ball
@@ -406,7 +416,7 @@ class Basketball:
             if rm is None: continue
             M = c.cum[a + w] @ c.inv[a]; h = bz[3] - bz[1]; e = c.to_rim(feet(bz), rm, h); g = c.to_rim(warp(M, *feet(ba)), rm, h) - e
             if g > 1.3 and e < 1.9 and (cut is None or g > cut[1]): cut = (a, g)
-        if cut: out.append(Observation("cut", T[cut[0]], T[min(len(T) - 1, cut[0] + w)], "off_ball", 1, .6, detail={"gain_h": round(cut[1], 2)}, note="Cut hard to the rim without the ball"))
+        if cut: out.append(Observation("cut", T[cut[0]], T[min(len(T) - 1, cut[0] + w)], "off_ball", 1, .6, detail={"gain_h": round(cut[1], 2)}, note="Cut hard to the rim without the ball", clear=c.sure(r)))
         k = int(2.6 * fps); v = c.vel.get(tid, {}); sp = np.array([math.hypot(v[f][0], 1.6 * v[f][1]) if f in v else np.nan for f in range(fs[0], fs[-1] + 1)])
         a = 0
         while a + k <= len(sp):
@@ -414,7 +424,7 @@ class Basketball:
             if np.isfinite(q).mean() > .7 and np.nanpercentile(q, 85) < .42:
                 e = a + k
                 while e < len(sp) and not sp[e] > .6: e += 1
-                if not cut: out.append(Observation("static", T[fs[0] + a], T[min(len(T) - 1, fs[0] + e - 1)], "off_ball", -1, .6, detail={"seconds": round((e - a) / fps, 1)}, note=f"Stood still off the ball for {(e - a) / fps:.1f}s"))
+                if not cut: out.append(Observation("static", T[fs[0] + a], T[min(len(T) - 1, fs[0] + e - 1)], "off_ball", -1, .6, detail={"seconds": round((e - a) / fps, 1)}, note=f"Stood still off the ball for {(e - a) / fps:.1f}s", clear=c.sure(r)))
                 break
             a += 3
         return out

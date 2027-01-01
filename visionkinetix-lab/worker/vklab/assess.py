@@ -40,21 +40,22 @@ def level(good: float, bad: float, minimum: float, target: float, mean_conf: flo
     return dict(level=lv, confidence=cf, rate=round(r, 3), lo=round(lo, 3), hi=round(hi, 3))
 
 
-def status(kind: str) -> str:
-    return RELIABILITY.get(kind, {}).get("status", "experimental")
+def status(o: Observation) -> str:
+    """Counts only if this kind of call passed the benchmark and this one was clear-cut."""
+    return RELIABILITY.get(o.type, {}).get("status", "experimental") if o.clear else "experimental"
 
 
 def assess(obs: list[Observation], coverage: dict, sport_name: str) -> dict:
     cfg = sport(sport_name); skills = []
     for s in cfg["skills"]:
         mine = [o for o in obs if o.skill == s["id"]]
-        use = [o for o in mine if o.polarity and status(o.type) == "tested"]
+        use = [o for o in mine if o.polarity and status(o) == "tested"]
         good, bad = sum(o.polarity > 0 for o in use), sum(o.polarity < 0 for o in use)
         conf = sum(o.conf for o in use) / len(use) if use else 0.
         L = level(good, bad, s["min"], s["target"], conf)
         need = max(0, s["min"] - good - bad)
         unk = sum(o.polarity == 0 and o.type == "shot" for o in mine)
-        ex = sum(o.polarity != 0 and status(o.type) != "tested" for o in mine)
+        ex = sum(o.polarity != 0 and status(o) != "tested" for o in mine)
         if L["level"] == "insufficient":
             why = f"Saw {good + bad} {s['unit']}. Need at least {s['min']} to say anything."
         else:
@@ -62,7 +63,7 @@ def assess(obs: list[Observation], coverage: dict, sport_name: str) -> dict:
         if unk: why += f" {unk} more had no visible result and are not counted."
         skills.append(dict(id=s["id"], label=s["label"], good=good, bad=bad, unknown=unk, experimental=ex, mean_conf=round(conf, 3), need=need, target=s["target"], summary=why, blind=s["blind"], **L))
     rows = []
-    for o in obs: rows.append({**o.json(), "status": status(o.type)})
+    for o in obs: rows.append({**o.json(), "status": status(o)})
     tracked = coverage.get("confirmed_s", 0.)
     withheld = tracked < 20 or coverage.get("number_reads", 0) + coverage.get("human", 0) == 0
     if withheld:
