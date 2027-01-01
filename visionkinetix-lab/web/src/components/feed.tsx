@@ -86,7 +86,7 @@ function Player({ it, on, near }: { it: FeedItem; on: boolean; near: boolean }) 
       ) : (
         <button onClick={() => setPlay(true)} aria-label={`Play ${v.title}`} className="relative grid size-full place-items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {near && !noThumb && <img src={`https://i.ytimg.com/vi/${v.youtube_id}/hqdefault.jpg`} alt="" onError={() => setNoThumb(true)} className="absolute inset-0 size-full object-cover opacity-60" />}
+          {near && !noThumb && <img src={`https://i.ytimg.com/vi/${v.youtube_id}/hqdefault.jpg`} alt="" ref={(i) => { if (i?.complete && !i.naturalWidth) setNoThumb(true); }} onError={() => setNoThumb(true)} className="absolute inset-0 size-full object-cover opacity-60" />}
           <span className="relative grid size-16 place-items-center rounded-full bg-ink text-bg"><Play aria-hidden className="ml-1 size-7 fill-bg" /></span>
         </button>
       )}

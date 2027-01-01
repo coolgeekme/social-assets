@@ -32,7 +32,7 @@ export default async function FilmDetail({ params, searchParams }: { params: Pro
   return (
     <Page>
       <Link href="/film" className="text-sm font-bold text-dim hover:text-ink">All film</Link>
-      <header className="mb-8 mt-2"><h1 className="text-5xl">{f.title}</h1><p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-dim"><span>{date(f.played_on ?? new Date(f.created_at).toISOString())}</span><span>{SEGMENT[f.segment]}</span>{f.provider && <span>{PROVIDER[f.provider]}</span>}<FilmStatus f={f} />{f.is_demo && <DemoTag />}</p></header>
+      <header className="mb-8 mt-2"><h1 className="text-5xl">{f.title}</h1><p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-dim"><span>{date(f.played_on ?? new Date(f.created_at).toISOString())}</span><span>{SEGMENT[f.segment]}</span>{f.provider && <span>{PROVIDER[f.provider]}</span>}{!["queued", "processing"].includes(f.status) && <FilmStatus f={f} />}{f.is_demo && <DemoTag />}</p></header>
 
       {up !== undefined && ["awaiting_file", "uploading"].includes(f.status) && (
         <div className="space-y-4">
@@ -57,7 +57,7 @@ export default async function FilmDetail({ params, searchParams }: { params: Pro
           {r.assessment.coverage.warnings.length > 0 && <section aria-label="Limits of this film"><h2 className="text-3xl">Limits of this film</h2><ul className="mt-3 max-w-prose list-disc space-y-1.5 pl-5 text-dim">{r.assessment.coverage.warnings.map((w) => <li key={w}>{w}</li>)}</ul></section>}
           <Plays film={f} a={r.assessment} obs={r.observations} skills={S.skills} start={Number.isFinite(t) ? t : null} />
           <section className="flex gap-3 rounded-sm border border-line p-4 text-sm" aria-label="What happened to the film"><ShieldCheck aria-hidden className="size-5 shrink-0 text-green" />
-            {f.cleanup ? <p><b>{f.cleanup.verified ? "Film deleted." : "Deletion needs a check."}</b> <span className="text-dim">Removed {f.cleanup.removed.join(" and ") || "temporary files"}, {bytes(f.cleanup.bytes)}, on {new Date(f.cleanup.at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}. Original: {f.cleanup.original}. This report and the times stay.</span></p> : <p className="text-dim">{f.is_demo ? "Made from a computer-generated game. No real person is in it." : "Deleting our copy of the film now."}</p>}
+            {f.cleanup ? <p><b>{f.cleanup.verified ? "Film deleted." : "Deletion needs a check."}</b> <span className="text-dim">Removed {f.cleanup.removed.join(" and ") || "temporary files"}, {bytes(f.cleanup.bytes)}, on {new Date(f.cleanup.at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}.{f.cleanup.original ? ` ${f.cleanup.original}.` : ""} This report and the play times stay.</span></p> : <p className="text-dim">{f.is_demo ? "Made from a computer-generated game. No real person is in it." : "Deleting our copy of the film now."}</p>}
           </section>
         </div>
       )}

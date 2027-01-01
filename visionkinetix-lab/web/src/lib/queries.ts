@@ -9,7 +9,7 @@ export type Film = {
   status: string; size_bytes: string | null; duration_s: number | null; source_deleted_at: string | null; is_demo: boolean; created_at: string;
   stage: string | null; progress: number | null; message: string | null; error: string | null; error_code: string | null; attempts: number | null; max_attempts: number | null; cleanup: Cleanup | null; timings: Record<string, number> | null;
 };
-export type Cleanup = { at: string; removed: string[]; bytes: number; original: string; verified: boolean };
+export type Cleanup = { at: string; removed: string[]; bytes: number; original: string | null; verified: boolean };
 export type Obs = { id: string; type: string; skill: string; polarity: number; conf: number; t0: number; t1: number; outcome: string | null; status: string; note: string; detail: Record<string, unknown> };
 export type Coverage = { duration_s: number; confirmed_s: number; probable_s: number; analyzed_s: number; number_reads: number; human: number; cuts: number; rim_s: number; ball_s: number; spans: [number, number][]; warnings: string[] };
 export type Assessment = { id: string; withheld: boolean; coverage: Coverage; skills: GameSkill[]; pipeline: string; created_at: string };

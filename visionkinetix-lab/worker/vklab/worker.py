@@ -168,7 +168,7 @@ class Worker:
         if b: n += b
         if b and not inbox: removed.append("film copy")
         ok = not w.exists() and not (data_dir() / "films" / str(fid)).exists()
-        rec = dict(at=datetime.now(timezone.utc).isoformat(timespec="seconds"), removed=removed, bytes=n, original="left untouched in your film folder" if inbox else "only our copy existed here", verified=ok)
+        rec = dict(at=datetime.now(timezone.utc).isoformat(timespec="seconds"), removed=removed, bytes=n, original="The original in your film folder wasn't touched" if inbox else None, verified=ok)
         self.db.execute("delete from candidates where film_id = %s", (fid,))
         self.db.execute("update films set storage_key = null, source_deleted_at = now() where id = %s", (fid,))
         self.db.execute("update jobs set cleanup = %s where film_id = %s", (json.dumps(rec), fid)); return rec

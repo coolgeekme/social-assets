@@ -7,7 +7,7 @@ actually seen going through or coming off the rim.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -35,6 +35,17 @@ class Shot:
     tid: int; f_rel: int; f_rim: int | None; outcome: str; conf: float; dist_h: float; near_rim: bool
 
 
+def wrong_basket(shots: list[tuple[int | None, int, float]]) -> dict[int, int]:
+    """Shots (basket, team, time) that go against the basket each team is attacking, as {index: team}. Teams switch at half,
+    so only shots within six minutes vote, and at least three must."""
+    odd = {}
+    for i, (b, tm, t) in enumerate(shots):
+        if b is None or tm not in (0, 1): continue
+        v = [1 if (tm2 == tm) == (b2 == b) else -1 for j, (b2, tm2, t2) in enumerate(shots) if j != i and b2 is not None and tm2 in (0, 1) and abs(t2 - t) < 360]
+        if len(v) >= 3 and sum(v) <= -.5 * len(v): odd[i] = tm
+    return odd
+
+
 class Ctx:
     def __init__(self, P: Percept, segs: list[Segment]):
         self.P, self.fps = P, P.fps
@@ -48,8 +59,8 @@ class Ctx:
                 self.box.setdefault(s.track.tid, {})[o.f] = o.box
                 self._team.setdefault(s.track.tid, {})[o.f] = s.team
                 if s.status == CONFIRMED: self.target[o.f] = s.track.tid
-        self.vel = self._velocities(); self.shots = self._shots(); self.runs = self._runs()      # a shot also settles who had the ball
-        self.baskets = self._baskets(); self.goals = self._goals()
+        self.vel = self._velocities(); self.baskets = self._baskets(); self.shots = self._shots(); self.runs = self._runs()      # a shot also settles who had the ball
+        self.goals = self._goals()
 
     # -- geometry helpers
     def team_of(self, tid: int, f: int) -> int:
@@ -101,6 +112,14 @@ class Ctx:
         for r in R:
             if out and out[-1].tid == r.tid and r.a - out[-1].b <= self.fps * .5: out[-1].b = r.b
             else: out.append(r)
+        # Blue, red for a moment, blue again: the red defender was standing in front of the ball. Two steals in two seconds is not a thing.
+        team = lambda r: self.team_of(r.tid, (r.a + r.b) // 2); i = 1
+        while i + 1 < len(out):
+            p, r, n = out[i - 1:i + 2]; lim = 1.2 * self.fps
+            if team(p) == team(n) != team(r) and (r.b - r.a) < 2.5 * self.fps and r.a - p.b < lim and n.a - r.b < lim and not any(self.P.cut[p.b + 1:n.a + 1]) and not any(p.a < s.f_rel < n.a for s in self.shots):
+                if p.tid == n.tid: out[i - 1:i + 2] = [Run(p.tid, p.a, n.b)]; continue
+                out.pop(i); p.b = min(r.b, max((f for f in range(p.b, r.b + 1) if f in self.box.get(p.tid, {})), default=p.b)); continue
+            i += 1
         return out
 
     # -- shots
@@ -184,7 +203,7 @@ class Ctx:
 
     def _shots(self) -> list[Shot]:
         """Start from the ball arriving at a rim, go back up its arc to the top, then down to the hands it left."""
-        out: list[Shot] = []; fps = self.fps; F = len(self.P.t); Q = np.full(F, 9.); R: list = [None] * F
+        out: list[Shot] = []; arg: dict = {}; fps = self.fps; F = len(self.P.t); Q = np.full(F, 9.); R: list = [None] * F
         for f in range(F):
             if np.isnan(self.ball[f][0]): continue
             for rm in self.rims[f]:
@@ -196,11 +215,16 @@ class Ctx:
             z = f
             while z + 1 < F and z - f < 1.2 * fps and Q[z + 1:z + 4].min(initial=9.) <= 1.7: z += 1
             fc = f + int(np.argmin(Q[f:z + 1])); s = self._trace(fc, Q[fc], R[fc], out[-1].f_rim if out else -1)
-            if s: out.append(s)
+            if s: out.append(s); arg[id(s)] = (fc, Q[fc], R[fc], out[-2].f_rim if len(out) > 1 else -1)
             f = z + 1
-        return out
+        fix = list(out); odd = wrong_basket([(self._side(s.f_rim), self.team_of(s.tid, s.f_rel) if s.tid >= 0 else -1, self.P.t[s.f_rel]) for s in out])
+        for i, tm in odd.items(): fix[i] = self._trace(*arg[id(out[i])], team=1 - tm) or replace(out[i], tid=-1)
+        return fix
 
-    def _trace(self, fc: int, q: float, rim, after: int) -> Shot | None:
+    def _side(self, f: int) -> int | None:
+        B = self.baskets[f]; x = self.ball[f][0]; return min(B, key=lambda k: abs(B[k].x - x)) if len(B) == 2 and not np.isnan(x) else None
+
+    def _trace(self, fc: int, q: float, rim, after: int, team: int | None = None) -> Shot | None:
         fps = self.fps; lo = fc
         while lo > max(0, after, fc - int(1.9 * fps)) and not self.P.cut[lo]: lo -= 1
         Y = {}                                             # height in the image at fc's camera position, so panning doesn't matter
@@ -208,7 +232,7 @@ class Ctx:
             if not np.isnan(self.ball[f][0]): Y[f] = warp(self.cum[fc] @ self.inv[f], *self.ball[f][:2])[1]
         if len(Y) < 4: return None
         top = min(Y, key=Y.get)                            # the top of the arc
-        C = {f: {tid: c for tid, b, _ in self.people[f] if (c := reach(self.ball[f], b)) < 1.3} for f in Y if f <= top}
+        C = {f: {tid: c for tid, b, _ in self.people[f] if (team is None or self.team_of(tid, f) == team) and (c := reach(self.ball[f], b)) < 1.3} for f in Y if f <= top}
         held = [f for f in C if C[f]]
         if not held: return None
         # The ball also passes over defenders on its way up. The shooter is whoever had it longest just before it left.
@@ -387,7 +411,7 @@ class Basketball:
         a = 0
         while a + k <= len(sp):
             q = sp[a:a + k]
-            if np.isfinite(q).mean() > .7 and np.nanpercentile(q, 85) < .55:
+            if np.isfinite(q).mean() > .7 and np.nanpercentile(q, 85) < .42:
                 e = a + k
                 while e < len(sp) and not sp[e] > .6: e += 1
                 if not cut: out.append(Observation("static", T[fs[0] + a], T[min(len(T) - 1, fs[0] + e - 1)], "off_ball", -1, .6, detail={"seconds": round((e - a) / fps, 1)}, note=f"Stood still off the ball for {(e - a) / fps:.1f}s"))

@@ -51,12 +51,12 @@ def gather(P: Percept, crops: list[CropRef], prof: Profile, reader: Callable[[],
 
 
 def candidates(segs: list[Segment], crops: list[CropRef], k: int = 9) -> list[dict]:
-    """Best crops for a one-time human confirmation, most likely first, one per distinct look."""
+    """Best crops for a one-time human confirmation, most likely first, one per distinct look. Other uniforms only if little else is left."""
     by: dict[int, list[CropRef]] = {}
     for c in crops: by.setdefault(c.tid, []).append(c)
     rows = []
-    for s in sorted(segs, key=lambda s: (-(s.p > .05), -s.p, -len(s.obs))):
-        if len(s.obs) < 20: continue
+    for s in sorted(segs, key=lambda s: (s.team == 1, -(s.p > .05), -s.p, -len(s.obs))):
+        if len(s.obs) < 20 or (s.team == 1 and len(rows) >= 3): continue
         C = [c for c in by.get(s.track.tid, []) if s.obs[0].f <= c.f <= s.obs[-1].f and c.occ < .3]
         if not C: continue
         b = max(C, key=lambda c: c.q); nums = {}

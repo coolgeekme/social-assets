@@ -5,7 +5,7 @@ import numpy as np
 from helpers import FPS, RED, segs, track, world
 
 from vklab.identity import CONFIRMED
-from vklab.sports.basketball import Basketball, Ctx
+from vklab.sports.basketball import Basketball, Ctx, wrong_basket
 
 RIM = (900., 200.)
 
@@ -140,3 +140,28 @@ def test_same_player_with_a_new_track_id_did_not_pass_to_himself():
 def test_cut_off_feet_give_no_openness_call():
     c, O = analyze([track(1, 700, y=719.), track(2, 900, RED, y=719.)], lambda f: (lambda b: b and (b[0], b[1] + 319 if f < 45 else b[1]))(shot_ball(True)(f)), 1, {2: 1})
     assert not only(O, "shot_selection")
+
+
+def test_defender_in_front_of_the_ball_does_not_steal_it():
+    """Blue has it, red covers it for a second, blue still has it. That's one possession, not two steals."""
+    ball = lambda f: held(512. if not 60 <= f < 75 else 560., 345.)(f)
+    c, O = analyze([track(1, 500), track(2, 575, RED)], ball, teams={1: 0, 2: 1})
+    assert [r.tid for r in c.runs] == [1] and not only(O, "turnover")
+
+
+def test_a_real_steal_still_counts():
+    ball = lambda f: held(512., 345.)(f) if f < 50 else held(712., 345.)(f) if f > 58 else (512 + 200 * (f - 50) / 8, 345.)
+    c, O = analyze([track(1, 500), track(2, 725, RED)], ball, teams={1: 0, 2: 1})
+    assert [r.tid for r in c.runs] == [1, 2] and len(only(O, "turnover")) == 1
+
+
+def test_shot_at_the_wrong_basket_is_flagged():
+    """Team 0 attacks basket 0, team 1 attacks basket 1. The fourth shot has red scoring on itself: almost surely the wrong shooter."""
+    assert wrong_basket([(0, 0, 10.), (1, 1, 20.), (0, 0, 30.), (0, 1, 40.), (1, 1, 50.)]) == {3: 1}
+
+
+def test_wrong_basket_rule_needs_enough_shots_and_allows_halftime():
+    assert wrong_basket([(0, 0, 10.), (0, 1, 20.), (1, 1, 30.)]) == {}
+    first = [(t % 2, t % 2, 60. * t) for t in range(4)]; second = [(1 - t % 2, t % 2, 1200 + 60. * t) for t in range(4)]
+    assert wrong_basket(first + second) == {}
+    assert wrong_basket([(None, 0, 10.), (None, 1, 20.), (None, 1, 30.), (None, 0, 40.)]) == {}      # half-court game, one basket

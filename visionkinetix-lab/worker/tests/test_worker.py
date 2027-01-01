@@ -70,7 +70,7 @@ def test_success_saves_the_report_and_deletes_every_byte(env, monkeypatch):
 def test_original_in_the_film_folder_is_never_deleted(env, monkeypatch, tmp_path_factory):
     w, tmp = env; src = tmp_path_factory.mktemp("inbox") / "game.mp4"; src.write_bytes(b"precious"); f = film(w, tmp, "inbox", key=False)
     w.db.execute("update films set storage_key = %s where id = %s", (f"inbox:{src}", f)); monkeypatch.setattr(W, "run", fake()); w.once()
-    assert src.read_bytes() == b"precious" and "left untouched" in job(w, f)["cleanup"]["original"] and left(tmp) == []
+    assert src.read_bytes() == b"precious" and "wasn't touched" in job(w, f)["cleanup"]["original"] and left(tmp) == []
 
 
 def test_crash_retries_then_fails_and_keeps_film_only_until_the_deadline(env, monkeypatch):

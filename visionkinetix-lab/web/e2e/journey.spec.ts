@@ -56,7 +56,11 @@ test("an interrupted upload continues and the film is analyzed for real", async 
   await expect(page.getByText("Find players, ball and rim in every frame")).toBeVisible({ timeout: 60_000 }); filmId = page.url().split("/").pop()!;
   expect(dropped).toBeGreaterThan(1);
   await expect.poll(async () => Number((await page.getByTestId("progress").textContent().catch(() => "0%"))!.replace("%", "")), { timeout: 240_000 }).toBeGreaterThan(5); await shot(page, "05-progress");
-  await expect(page.getByText("Report ready")).toBeVisible({ timeout: 560_000 });
+  // Too few sure seconds in this short clip, so the app asks once instead of guessing.
+  await expect(page.getByRole("region", { name: "Point out the athlete" })).toBeVisible({ timeout: 560_000 }); await expect(page.getByAltText("").first()).toBeVisible(); await shot(page, "05b-confirm");
+  for (const b of await page.getByRole("button", { name: /number looks like 23/ }).all()) await b.click();
+  await page.getByRole("button", { name: /That's Demo/ }).click();
+  await expect(page.getByText("Report ready")).toBeVisible({ timeout: 120_000 });
 });
 
 test("the report shows timed plays and proof of deletion", async () => {

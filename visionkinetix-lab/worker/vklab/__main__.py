@@ -34,7 +34,7 @@ def main() -> int:
         from .video import VideoError
         work = Path(o.keep or tempfile.mkdtemp(prefix="vklab-"))
         try:
-            R = run(o.film, Profile(o.number, o.team, o.opponent, o.shoes), "basketball", work, o.fps, Hooks(lambda s, p, m: print(f"\r{p:4.0%} {m:40}", end="", file=sys.stderr, flush=True)), ask=False)
+            R = run(o.film, Profile(o.number, o.team, o.opponent, o.shoes, o.sleeve), "basketball", work, o.fps, Hooks(lambda s, p, m: print(f"\r{p:4.0%} {m:40}", end="", file=sys.stderr, flush=True)), ask=False)
         except VideoError as e: print(f"\n{e}", file=sys.stderr); return 2
         finally:
             if not o.keep: shutil.rmtree(work, ignore_errors=True)
