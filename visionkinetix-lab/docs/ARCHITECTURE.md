@@ -28,7 +28,7 @@ A track is cut into segments at every risky moment: an overlap, a jump, a camera
 
 | Choice | Instead of | Gain | Cost |
 |---|---|---|---|
-| Local CPU models | A video-understanding API | Youth film never leaves your machine, and no fees | Slower, and misses subtle plays |
+| Local CPU models | A video-understanding API | Youth film never goes to an AI company, and no fees | Slower, and misses subtle plays |
 | Explicit play rules | A learned action model | Explainable, and honest about what wasn't seen. No labeled youth film needed | Only covers plays someone wrote a rule for |
 | Synthetic games for the benchmark | Broadcast datasets | Exact truth for every frame, no licence or privacy problem | Cleaner than a real gym. Real accuracy is still unmeasured |
 | Levels (strength, developing, priority) | A 0 to 100 rating | Doesn't pretend to precision | Less shareable |
@@ -51,6 +51,7 @@ Kept: the assessment, timestamps, one-line play notes and recommendations. No im
 
 - Parents own athlete profiles and give consent. Athlete logins are by invite and can't add or delete film.
 - Passwords use scrypt. Session tokens are stored hashed. Every query is scoped to the family.
+- Uploaded files are untrusted. FFmpeg may only open plain video formats, can't follow links to other files, gets no passwords or keys, and is stopped if it hangs. In Docker the analyzer can only write to the film folder.
 - The worker makes no network calls apart from downloading the model once, and fetching a Dropbox or Drive link you gave it.
 
 ## Links
@@ -62,7 +63,7 @@ Kept: the assessment, timestamps, one-line play notes and recommendations. No im
 
 ## Jobs
 
-One row per job with a lease the worker renews. If a worker dies, another picks the job up after the lease ends and continues from the last checkpoint. Three attempts, then it fails with a plain reason. Progress is real: it's the share of frames processed.
+One row per job with a lease the worker renews. If a worker dies, another picks the job up after the lease ends and continues from the last checkpoint. Families with nothing running go first. Three attempts, then it fails with a plain reason. Progress is real: it's the share of frames processed.
 
 ## Adding a sport
 

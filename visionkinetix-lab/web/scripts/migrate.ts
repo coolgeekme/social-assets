@@ -9,15 +9,15 @@ export async function migrate(url = process.env.DATABASE_URL) {
   const db = new Client({ connectionString: url });
   await db.connect();
   try {
-    await db.query("select pg_advisory_lock(727001)");
+    await db.query("begin");                      // one transaction, so it also works through a connection pooler
+    await db.query("select pg_advisory_xact_lock(727001)");
     await db.query("create table if not exists schema_migrations (name text primary key, at timestamptz not null default now())");
     const dir = path.join(import.meta.dirname, "../db"), done = new Set((await db.query("select name from schema_migrations")).rows.map((r) => r.name));
     for (const f of (await readdir(dir)).filter((x) => x.endsWith(".sql")).sort()) {
       if (done.has(f)) continue;
-      await db.query("begin");
-      try { await db.query(await readFile(path.join(dir, f), "utf8")); await db.query("insert into schema_migrations (name) values ($1)", [f]); await db.query("commit"); console.log("applied", f); }
-      catch (e) { await db.query("rollback"); throw e; }
+      await db.query(await readFile(path.join(dir, f), "utf8")); await db.query("insert into schema_migrations (name) values ($1)", [f]); console.log("applied", f);
     }
+    await db.query("commit");
     const seed = JSON.parse(await readFile(path.join(import.meta.dirname, "../../content/seed.json"), "utf8")).basketball as { youtube_id: string; kind: string; title: string; channel?: string; skills: string[] }[];
     for (const v of seed) await db.query("insert into content (youtube_id, kind, title, channel, skills, source) values ($1,$2,$3,$4,$5,'seed') on conflict (youtube_id) do update set skills = excluded.skills, kind = excluded.kind", [v.youtube_id, v.kind, v.title, v.channel ?? null, v.skills]);
     console.log(`content: ${seed.length} videos`);

@@ -1,5 +1,7 @@
 import { one, q } from "@/lib/db";
-import { Fail, body, filmFor, parent, route } from "@/lib/http";
+import { limits } from "@/lib/config";
+import { Fail, body, confirmed, filmFor, limit, route } from "@/lib/http";
+import { claimFilm } from "@/lib/quota";
 import { BeginUpload } from "@/lib/schemas";
 import { partCount, storage, storageNamed } from "@/lib/storage";
 
@@ -7,7 +9,7 @@ type Row = { id: string; adapter: string; storage_key: string; provider_upload_i
 
 /** Start an upload, or pick up where the same file left off. */
 export const POST = route<{ id: string }>(async (req, { id }) => {
-  await parent();
+  const who = await confirmed();
   const { film } = await filmFor(id), b = await body(req, BeginUpload);
   if (!["awaiting_file", "uploading"].includes(film.status)) throw new Fail(409, "This film already has its file.", "has_file");
   let u = await one<Row>("select * from uploads where film_id = $1", [id]);
@@ -17,6 +19,8 @@ export const POST = route<{ id: string }>(async (req, { id }) => {
   }
   const st = u ? storageNamed(u.adapter) : storage();
   if (!u) {
+    if (b.size > limits().gb * 1e9) throw new Fail(413, `Films can be up to ${limits().gb} GB. Export this one at 1080p and it will fit.`, "too_big");
+    await limit(`upload:${who.id}`, 60, 1440); await claimFilm(who.id, id);
     const key = `films/${id}/source`, ref = await st.begin(key, b.size);
     u = await one<Row>("insert into uploads (film_id, adapter, storage_key, provider_upload_id, filename, fingerprint, size_bytes, part_size) values ($1,$2,$3,$4,$5,$6,$7,$8) returning *", [id, st.name, key, ref, b.name, b.fingerprint, b.size, st.partSize(b.size)]);
     await q("update films set status = 'uploading', size_bytes = $2 where id = $1", [id, b.size]);

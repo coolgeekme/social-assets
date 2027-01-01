@@ -2,7 +2,7 @@
 
 Upload a game. The app finds your athlete, logs what they did with timestamps, and turns that into a vertical feed of training videos and drills.
 
-It's a working prototype for one basketball athlete. Film is analyzed on your own computer and deleted afterward.
+It's a working prototype for basketball. Film is analyzed by this software, on your computer or your server, and deleted before the report appears.
 
 **Read this first:** play recognition has been scored only on computer-generated games. Real gym film has not been scored yet, and will likely have more mistakes. [What works and what doesn't](#what-works) is below.
 
@@ -77,7 +77,8 @@ A 32-minute half takes about 1.3 hours on a 4-core computer with no graphics car
 | Dropbox and Google Drive links | Tested against a stand-in server, not the real sites |
 | Online storage (S3) | Tested against an emulator, not a real bucket |
 | YouTube videos in the feed | Chosen from search results. This machine couldn't reach YouTube, so run `npm run verify:content` once. It hides any that are gone or can't be embedded |
-| Vercel and Neon | Not deployed |
+| Vercel and Neon | Not deployed. The single-server setup ran in containers on a test machine |
+| Email | Tested with a stand-in mail server |
 | Full-length games | The longest film analyzed end to end was 91 seconds. The 15 GB test covered uploading, not analysis |
 
 ### Not possible yet
@@ -103,12 +104,17 @@ VK_SOAK_GB=15 npx playwright test soak                                        # 
 
 ## Put it online
 
-Not done yet, because it costs money and would move youth film off your computer. The pieces are ready:
+[docs/DEPLOY.md](docs/DEPLOY.md) covers one server with Docker, or Vercel, Neon and a bucket. With an `https://` address, these turn on by themselves:
 
-1. **Neon:** create a database and use its pooled address as `DATABASE_URL`.
-2. **Vercel:** set the root directory to `visionkinetix-lab/web` and turn on "Include files outside the root directory". Set `APP_URL` and `CRON_SECRET`.
-3. **Storage:** Vercel can't receive large uploads, so it needs a private S3-compatible bucket (`STORAGE=s3`). This is the step that puts film on a third party's servers.
-4. **Worker:** can stay on your own computer and connect to the same database and bucket.
+| Protection | What it does |
+|---|---|
+| Limits | 4 films a week per family, 2 at once, 50 in line across the site. Deleting a film doesn't reset the count |
+| Fair line | A family with a film running waits behind families without one |
+| Email | Film needs a confirmed address, and passwords can be reset, once you add an email service |
+| Access code | Optional. Keeps sign-ups to people you invite |
+| Folder picker | Off, so visitors can't see files on the server |
+
+Always on: uploaded files that aren't plainly video are refused, and password guessing is slowed.
 
 ## More
 

@@ -8,9 +8,12 @@ const password = z.string().min(10, "Use at least 10 characters for the password
 const email = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email."));
 const name = z.string().trim().min(1, "Enter a name.").max(60);
 
-export const Signup = z.object({ name, email, password });
+export const Signup = z.object({ name, email, password, code: z.string().max(100).optional() });
+export const Forgot = z.object({ email });
+export const Reset = z.object({ token: z.string().min(20, "That link is incomplete. Open it from the email again.").max(200), password });
+export const Verify = z.object({ token: z.string().min(20, "That link is incomplete. Open it from the email again.").max(200) });
 export const Login = z.object({ email, password: z.string().min(1, "Enter your password.") });
-export const Join = z.object({ code: z.string().trim().min(8, "Enter the invite code."), name, email, password });
+export const Join = z.object({ code: z.string().trim().min(8, "Enter the invite code."), name, email, password, age13: z.literal(true, "You need to be 13 or older to have your own login. Your parent can still show you everything.") });
 
 export const Athlete = z.object({
   name, sport: z.enum(Object.keys(SPORTS) as [string, ...string[]]), position: z.string().min(1, "Pick a position.").max(40), level: z.string().min(1, "Pick a level.").max(40),

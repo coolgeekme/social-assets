@@ -4,5 +4,4 @@ numba          # synthetic game renderer
 pillow
 scikit-learn   # retraining the ball/rim head
 pandas
-boto3          # S3 storage mode
 moto[s3,server]

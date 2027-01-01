@@ -15,7 +15,8 @@ Checked against each package's own metadata in January 2027. Not legal advice.
 | psycopg | LGPL-3.0 | Used unmodified as a library |
 | FFmpeg | LGPL or GPL, depending on your build | You install it. It runs as a separate program |
 | Next.js, React, pg, Zod | MIT | |
-| AWS SDK | Apache-2.0 | Only used with `STORAGE=s3` |
+| Nodemailer | MIT-0 | |
+| AWS SDK, boto3 | Apache-2.0 | Only used with `STORAGE=s3` |
 | Lucide icons | ISC | |
 | Barlow Condensed, Manrope, JetBrains Mono | OFL-1.1 | |
 
@@ -30,7 +31,7 @@ Ultralytics YOLO was left out on purpose. Its AGPL licence would require publish
 | 182 photos from Open Images V7 | CC BY 2.0 | Downloaded when the benchmark runs, never stored here. Every author is credited in [bench/real/ATTRIBUTION.csv](../bench/real/ATTRIBUTION.csv). Boxes are by Google, CC BY 4.0. Jersey and rim labels were added by this project |
 | MediaPipe Pose | Apache-2.0 | Tested, not used in the product. See [BENCHMARK.md](BENCHMARK.md) |
 | TrackID3x3 | Code Apache-2.0, data CC BY 4.0 | Real 3x3 games with labels. Three short clips from its repository were used as a visual check |
-| numba, pillow, pandas, scikit-learn, boto3, moto, pytest, Playwright, Vitest | Permissive | |
+| numba, pillow, pandas, scikit-learn, moto, smtp-server, pytest, Playwright, Vitest | Permissive | |
 
 ## Training videos
 

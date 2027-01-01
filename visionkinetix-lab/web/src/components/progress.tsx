@@ -23,7 +23,7 @@ export function Progress({ initial }: { initial: Film }) {
   return (
     <section className="card grid-bg p-5 sm:p-8" aria-label="Analysis progress">
       <div className="flex items-end justify-between gap-4">
-        <div aria-live="polite"><h2 className="text-3xl">{f.status === "queued" ? "In line" : "Watching the film"}</h2><p className="mt-1 text-sm text-dim">{f.status === "queued" ? (f.error ? `${f.error} Trying again shortly.` : "Starts as soon as the analyzer is free.") : f.message}</p></div>
+        <div aria-live="polite"><h2 className="text-3xl">{f.status === "queued" ? "In line" : "Watching the film"}</h2><p className="mt-1 text-sm text-dim">{f.status === "queued" ? (f.error ? `${f.error} Trying again shortly.` : f.ahead ? `${f.ahead} ${f.ahead === 1 ? "film is" : "films are"} ahead of yours. You can close this page.` : "Starts as soon as the analyzer is free.") : f.message}</p></div>
         <span className="num text-4xl font-bold" data-testid="progress">{Math.floor(p * 100)}%</span>
       </div>
       <div role="progressbar" aria-label="Analysis" aria-valuenow={Math.floor(p * 100)} aria-valuemin={0} aria-valuemax={100} className="mt-4 h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full bg-green transition-[width] duration-700" style={{ width: `${p * 100}%` }} /></div>

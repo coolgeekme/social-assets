@@ -1,0 +1,12 @@
+**/node_modules
+**/.next
+**/.data
+**/__pycache__
+**/.pytest_cache
+**/.env*
+**/test-results
+**/playwright-report
+**/*.tsbuildinfo
+bench/out
+bench/real
+.git

@@ -2,7 +2,7 @@ import type { Readable } from "node:stream";
 import { AbortMultipartUploadCommand, CompleteMultipartUploadCommand, CreateMultipartUploadCommand, DeleteObjectsCommand, GetObjectCommand, HeadObjectCommand, ListObjectsV2Command, ListPartsCommand, S3Client, UploadPartCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { Fail } from "../http";
-import type { Part, Storage } from "./index";
+import { type Part, type Storage, partBytes } from "./index";
 
 const MB = 2 ** 20;
 let cached: Storage | null = null;
@@ -31,8 +31,8 @@ export function s3(): Storage {
     name: "s3",
     partSize: (size) => Math.max(32 * MB, Math.ceil(size / 9000 / MB) * MB),          // S3 allows 10,000 parts
     async begin(Key) { return (await c.send(new CreateMultipartUploadCommand({ Bucket, Key, ContentType: "application/octet-stream" }))).UploadId ?? null; },
-    async sign(u, ns) {
-      const urls = await Promise.all(ns.map((n) => getSignedUrl(c, new UploadPartCommand({ Bucket, Key: u.storage_key, UploadId: u.provider_upload_id!, PartNumber: n }), { expiresIn: 3600 })));
+    async sign(u, ns) {                                                          // the length is signed too, so a link only takes the part it was made for
+      const urls = await Promise.all(ns.map((n) => getSignedUrl(c, new UploadPartCommand({ Bucket, Key: u.storage_key, UploadId: u.provider_upload_id!, PartNumber: n, ContentLength: partBytes(u.size_bytes, u.part_size, n) }), { expiresIn: 3600 })));
       return Object.fromEntries(ns.map((n, i) => [n, urls[i]]));
     },
     list: (u) => list(u.storage_key, u.provider_upload_id!),

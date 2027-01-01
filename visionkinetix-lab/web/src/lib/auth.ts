@@ -7,7 +7,7 @@ import { sha256, token } from "./password";
 const COOKIE = "vk_session", ATHLETE = "vk_athlete", DAYS = 30;
 const secure = () => (process.env.APP_URL ?? "").startsWith("https://");
 
-export type User = { id: string; email: string; name: string; role: "parent" | "athlete" };
+export type User = { id: string; email: string; name: string; role: "parent" | "athlete"; verified: boolean };
 export type Athlete = {
   id: string; owner_id: string; user_id: string | null; name: string; sport: string; position: string; level: string;
   jersey_number: string | null; shoe_color: string | null; sleeve: string | null; wristband: string | null; other_cue: string | null; is_demo: boolean;
@@ -29,7 +29,7 @@ export async function endSession(): Promise<void> {
 export const currentUser = cache(async (): Promise<User | null> => {
   const t = (await cookies()).get(COOKIE)?.value;
   if (!t) return null;
-  return one<User>("select u.id, u.email, u.name, u.role from sessions s join users u on u.id = s.user_id where s.token_hash = $1 and s.expires_at > now()", [sha256(t)]);
+  return one<User>("select u.id, u.email, u.name, u.role, u.email_verified_at is not null as verified from sessions s join users u on u.id = s.user_id where s.token_hash = $1 and s.expires_at > now()", [sha256(t)]);
 });
 
 /** Every athlete this user may see: their own children, or themselves. */

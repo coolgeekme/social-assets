@@ -1,0 +1,37 @@
+# The whole site on one server: docker compose up -d --build
+# Settings come from .env next to this file. Start with: cp .env.example .env
+name: vklab
+x-app: &app
+  env_file: .env
+  restart: unless-stopped
+  volumes: [film:/data]
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+services:
+  db:
+    image: postgres:17
+    environment: { POSTGRES_USER: vklab, POSTGRES_PASSWORD: "${DB_PASSWORD:?set DB_PASSWORD in .env}", POSTGRES_DB: vklab }
+    volumes: [db:/var/lib/postgresql/data]
+    restart: unless-stopped
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "vklab"], interval: 5s, timeout: 3s, retries: 20 }
+  web:
+    <<: *app
+    build: { context: ., dockerfile: web/Dockerfile }
+    environment: { DATABASE_URL: "postgres://vklab:${DB_PASSWORD}@db:5432/vklab", APP_URL: "https://${DOMAIN:?set DOMAIN in .env}", VK_DATA_DIR: /data }
+    depends_on: { db: { condition: service_healthy } }
+  worker:
+    <<: *app
+    build: { context: ., dockerfile: worker/Dockerfile }
+    environment: { DATABASE_URL: "postgres://vklab:${DB_PASSWORD}@db:5432/vklab", VK_DATA_DIR: /data }
+    depends_on: { web: { condition: service_healthy } }
+    stop_grace_period: 60s
+    read_only: true          # the analyzer opens strangers' files, so it can only write to the film folder
+    tmpfs: [/tmp]
+  https:
+    image: caddy:2
+    command: caddy reverse-proxy --from ${DOMAIN} --to web:3000
+    ports: ["80:80", "443:443"]
+    volumes: [certs:/data]
+    restart: unless-stopped
+    depends_on: [web]
+volumes: { db: , film: , certs: }

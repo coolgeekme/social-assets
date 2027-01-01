@@ -19,5 +19,6 @@ export async function checkPassword(pw: string, stored: string): Promise<boolean
 /** Compared against when the email is unknown, so response time doesn't reveal which emails exist. */
 export const DUMMY_HASH = `scrypt$${Buffer.alloc(16).toString("base64url")}$${Buffer.alloc(32).toString("base64url")}`;
 
+export const same = (a: string, b: string) => timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
 export const token = () => randomBytes(32).toString("base64url");
 export const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");

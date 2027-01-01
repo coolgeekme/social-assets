@@ -25,3 +25,8 @@ def test_read_over_signed_url_and_delete_everything(s3, tmp_path):
     s3.put("films/one/source", f.read_bytes()); s3.put("films/one/thumb.jpg", b"x"); s3.put("films/two/source", b"y"); assert s3.films() == ["one", "two"]
     url = s3.source("films/one/source"); p = probe(url); assert abs(p.duration - 2) < .1 and sum(1 for _ in frames(url, 15, work_size(p))) in (30, 31)
     assert s3.remove("films/one") == f.stat().st_size + 1 and s3.films() == ["two"]
+
+
+def test_delete_also_drops_parts_of_an_unfinished_upload(s3):
+    u = s3.c.create_multipart_upload(Bucket="vk-test", Key="films/half/source")["UploadId"]; s3.c.upload_part(Bucket="vk-test", Key="films/half/source", UploadId=u, PartNumber=1, Body=b"z" * 100)
+    assert s3.c.list_multipart_uploads(Bucket="vk-test", Prefix="films/half/").get("Uploads"); s3.remove("films/half"); assert not s3.c.list_multipart_uploads(Bucket="vk-test", Prefix="films/half/").get("Uploads")

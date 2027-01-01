@@ -12,7 +12,7 @@ from vklab.pipeline import Result
 from vklab.video import VideoError
 
 BASE = os.environ.get("TEST_DATABASE_URL", "postgres://vklab:vklab@localhost:5432/postgres")
-SQL = (Path(__file__).resolve().parents[2] / "web/db/001_init.sql").read_text()
+SQL = "\n".join(p.read_text() for p in sorted((Path(__file__).resolve().parents[2] / "web/db").glob("*.sql")))
 
 
 @pytest.fixture(scope="module")
@@ -134,3 +134,24 @@ def test_janitor_removes_leftovers_of_deleted_films_and_stale_uploads(env, monke
     w, tmp = env; (tmp / "work/gone/crops").mkdir(parents=True); (tmp / "work/gone/crops/a.jpg").write_bytes(b"x"); (tmp / "films/gone").mkdir(parents=True); (tmp / "films/gone/source").write_bytes(b"x")
     f = film(w, tmp); w.db.execute("delete from jobs"); w.db.execute("update films set status = 'uploading'"); w.db.execute("insert into uploads (film_id, adapter, storage_key, filename, fingerprint, size_bytes, part_size, updated_at) values (%s, 'local', 'k', 'a', 'b', 1, 1, now() - interval '4 days')", (f,))
     assert len(w.janitor()) == 3 and left(tmp) == [] and w.db.execute("select status from films where id = %s", (f,)).fetchone()["status"] == "awaiting_file"
+
+
+def owner(w, f): return w.db.execute("select a.owner_id as o, a.id as a from films f join athletes a on a.id = f.athlete_id where f.id = %s", (f,)).fetchone()
+
+
+def test_one_family_cannot_hold_up_everyone_else(env):
+    w, tmp = env; a1, a2, b = film(w, tmp), film(w, tmp), film(w, tmp); w.db.execute("update films set athlete_id = %s where id = %s", (owner(w, a1)["a"], a2))
+    for i, f in enumerate((a1, a2, b)): w.db.execute("update jobs set run_after = now() - make_interval(mins => %s) where film_id = %s", (30 - i, f))
+    got = [w.db.execute(W.CLAIM, dict(me=f"w{i}", lease=60)).fetchone()["film_id"] for i in range(3)]; assert got == [a1, b, a2]       # b arrived last, but a already has one running
+
+
+def test_an_unreadable_file_is_not_counted_against_the_family(env, monkeypatch):
+    w, tmp = env; bad, crash = film(w, tmp), film(w, tmp)
+    for f in (bad, crash): w.db.execute("insert into film_uses (film_id, owner_id) values (%s, %s)", (f, owner(w, f)["o"]))
+    w.db.execute("update jobs set run_after = now() - interval '1 hour' where film_id = %s", (bad,)); monkeypatch.setattr(W, "run", fake(error=VideoError("no"))); w.once()
+    w.db.execute("update jobs set max_attempts = 1"); monkeypatch.setattr(W, "run", fake(error=RuntimeError("x"))); w.once()
+    assert [r["film_id"] for r in w.db.execute("select film_id from film_uses")] == [crash]
+
+
+def test_a_running_analyzer_checks_in(env):
+    w, _ = env; W.seen(w.db); W.seen(w.db); assert w.db.execute("select count(*) as n from workers where seen_at > now() - interval '1 minute'").fetchone()["n"] == 1

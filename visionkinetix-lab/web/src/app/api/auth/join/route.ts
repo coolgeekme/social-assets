@@ -1,13 +1,13 @@
 import { startSession } from "@/lib/auth";
 import { tx } from "@/lib/db";
-import { Fail, body, limit, route } from "@/lib/http";
+import { Fail, body, clientIp, limit, route } from "@/lib/http";
 import { hashPassword, sha256 } from "@/lib/password";
 import { Join } from "@/lib/schemas";
 
 /** The athlete's own login. Only works with a live invite from their parent. */
 export const POST = route(async (req) => {
   const b = await body(req, Join);
-  await limit(`join:${req.headers.get("x-forwarded-for")?.split(",")[0] ?? "local"}`, 20, 15);
+  await limit(`join:${clientIp(req)}`, 20, 15);
   const hash = await hashPassword(b.password);
   const id = await tx(async (c) => {
     const inv = (await c.query("update invites set used_at = now() where code_hash = $1 and used_at is null and expires_at > now() returning athlete_id", [sha256(b.code.toUpperCase().replace(/[^A-Z0-9]/g, ""))])).rows[0];

@@ -25,8 +25,9 @@ def main() -> int:
     a.add_argument("film"); a.add_argument("--number"); a.add_argument("--team", help="your uniform colour"); a.add_argument("--opponent"); a.add_argument("--shoes"); a.add_argument("--sleeve", choices=["left", "right", "both"]); a.add_argument("--fps", type=float, default=15.); a.add_argument("--out", help="write the full report here"); a.add_argument("--keep", help="keep working files in this folder")
     sub.add_parser("models", help="download and verify model weights"); sub.add_parser("janitor", help="run cleanup once"); o = ap.parse_args()
     if o.cmd == "models":
-        from .models import REG, fetch
+        from .models import REG, detector, fetch
         for n in REG: print(n, REG[n][1], fetch(n))
+        detector(1)                       # also writes the prepared copy, so a read-only container never has to
         return 0
     if o.cmd == "analyze":
         from .identity import Profile

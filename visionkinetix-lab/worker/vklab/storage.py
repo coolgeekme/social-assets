@@ -61,8 +61,11 @@ class S3:
         n = 0
         while True:
             r = self.c.list_objects_v2(Bucket=self.bucket, Prefix=prefix + "/").get("Contents", [])
-            if not r: return n
+            if not r: break
             n += sum(o["Size"] for o in r); self.c.delete_objects(Bucket=self.bucket, Delete={"Objects": [{"Key": o["Key"]} for o in r]})
+        for u in self.c.list_multipart_uploads(Bucket=self.bucket, Prefix=prefix + "/").get("Uploads", []):      # parts of an unfinished upload don't show up as files, but they're still film
+            self.c.abort_multipart_upload(Bucket=self.bucket, Key=u["Key"], UploadId=u["UploadId"])
+        return n
 
     def films(self) -> list[str]:
         out, tok = set(), None

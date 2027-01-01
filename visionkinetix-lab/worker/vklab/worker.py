@@ -34,7 +34,7 @@ ME = f"{socket.gethostname()}:{os.getpid()}"
 
 
 def connect() -> psycopg.Connection:
-    return psycopg.connect(os.environ["DATABASE_URL"], autocommit=True, row_factory=dict_row)
+    return psycopg.connect(os.environ["DATABASE_URL"], autocommit=True, row_factory=dict_row, prepare_threshold=None, connect_timeout=15)    # no prepared statements: hosted databases often sit behind a pooler that drops them
 
 
 def work_dir(film_id) -> Path: return data_dir() / "work" / str(film_id)
@@ -43,8 +43,14 @@ def work_dir(film_id) -> Path: return data_dir() / "work" / str(film_id)
 CLAIM = """
 update jobs set state = 'running', worker = %(me)s, attempts = attempts + 1, lease_until = now() + make_interval(secs => %(lease)s), started_at = coalesce(started_at, now()), error = null, error_code = null
 where id = (select id from jobs where (state = 'queued' and run_after <= now()) or (state = 'running' and stage is distinct from 'delete' and lease_until < now() and attempts < max_attempts)
-            order by run_after limit 1 for update skip locked)
+            order by (select count(*) from jobs r join films rf on rf.id = r.film_id join athletes ra on ra.id = rf.athlete_id
+                      where r.state = 'running' and r.lease_until > now() and ra.owner_id = (select a.owner_id from films f join athletes a on a.id = f.athlete_id where f.id = jobs.film_id)), run_after
+            limit 1 for update skip locked)
 returning *"""
+
+
+def seen(db: psycopg.Connection) -> None:
+    db.execute("insert into workers (name, version) values (%s, %s) on conflict (name) do update set seen_at = now(), version = excluded.version", (ME, __version__))
 
 
 class Lost(InterruptedError):
@@ -64,6 +70,7 @@ class Lease(threading.Thread):
                 r = db.execute("update jobs set lease_until = now() + make_interval(secs => %s), stage = coalesce(%s, stage), progress = greatest(progress, coalesce(%s, 0)), message = coalesce(%s, message) where id = %s and worker = %s and state = 'running' returning 1",
                                (LEASE_S, s.get("stage"), s.get("p"), s.get("msg"), self.id, ME)).fetchone()
                 if r is None: self.lost = True; return
+                seen(db)
             except psycopg.Error: db = None        # database hiccup: keep working, try again next beat
         if db: db.close()
 
@@ -158,6 +165,7 @@ class Worker:
 
     def fail(self, job: dict, film: dict, code: str, msg: str, final: bool) -> None:
         if final:
+            if code == "bad_video": self.db.execute("delete from film_uses where film_id = %s", (film["id"],))      # an unreadable file doesn't use up one of the family's films
             self.db.execute("update jobs set state = 'failed', error_code = %s, error = %s, finished_at = now(), lease_until = null where id = %s and worker = %s", (code, msg, job["id"], ME))
             self.db.execute("update films set status = 'failed' where id = %s", (film["id"],)); shutil.rmtree(work_dir(film["id"]), ignore_errors=True)
         else:
@@ -193,9 +201,10 @@ class Worker:
         for r in self.db.execute("select f.id from films f join jobs j on j.film_id = f.id where f.status = 'needs_confirmation' and j.finished_at is null and j.started_at < now() - make_interval(secs => %s)", (CONFIRM_TTL_H * 3600,)):
             self.db.execute("update jobs set state = 'failed', error_code = 'confirm_expired', error = 'Nobody picked the athlete in time, so the film was deleted.', finished_at = now() where film_id = %s", (r["id"],))
             self.db.execute("update films set status = 'failed' where id = %s", (r["id"],)); self.cleanup(r["id"]); out.append(f"unanswered {r['id']}")
-        for r in self.db.execute("select film_id as id from uploads where completed_at is null and updated_at < now() - make_interval(secs => %s)", (UPLOAD_TTL_H * 3600,)):
-            storage("local").remove(f"films/{r['id']}"); self.db.execute("delete from uploads where film_id = %s", (r["id"],))
+        for r in self.db.execute("select film_id as id, adapter from uploads where completed_at is null and updated_at < now() - make_interval(secs => %s)", (UPLOAD_TTL_H * 3600,)):
+            storage(r["adapter"]).remove(f"films/{r['id']}"); self.db.execute("delete from film_uses where film_id = %s", (r["id"],)); self.db.execute("delete from uploads where film_id = %s", (r["id"],))
             self.db.execute("update films set status = 'awaiting_file' where id = %s and status = 'uploading'", (r["id"],)); out.append(f"abandoned upload {r['id']}")
+        self.db.execute("delete from rate_hits where at < now() - interval '1 day'"); self.db.execute("delete from email_tokens where expires_at < now()"); self.db.execute("delete from workers where seen_at < now() - interval '1 day'")
         known = {str(r["id"]) for r in self.db.execute("select id from films")}; w = data_dir() / "work"
         for d in (w.iterdir() if w.exists() else []):
             if d.name not in known: shutil.rmtree(d, ignore_errors=True); out.append(f"orphan work {d.name}")
@@ -210,6 +219,7 @@ class Worker:
         while not self.quit:
             try:
                 if time.time() > nxt:
+                    seen(self.db)
                     for x in self.janitor(): print("cleaned:", x, flush=True)
                     nxt = time.time() + 60
                 if not self.once(): time.sleep(poll)

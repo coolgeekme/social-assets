@@ -15,7 +15,7 @@ export default async function Landing() {
         <p className="mt-6 max-w-xl text-lg text-dim">Send in a game. We find you on the floor, log what you did with timestamps, and build a feed of drills and videos around what needs work. When the film can&apos;t show something, we say so.</p>
         <div className="mt-8 flex flex-wrap gap-3"><Link className="btn-red" href="/signup">Create a parent account</Link><Link className="btn-line" href="/join">I have an invite code</Link><Link className="btn-text" href="/login">Sign in</Link></div>
       </div>
-      <p className="max-w-xl text-sm text-dim">Basketball first. Film is deleted after it&apos;s analyzed. Only the report and training picks stay.</p>
+      <p className="max-w-xl text-sm text-dim">Basketball first. Film is deleted after it&apos;s analyzed. Only the report and training picks stay. <Link className="underline" href="/privacy">Privacy</Link></p>
     </main>
   );
 }

@@ -7,7 +7,7 @@ import { sport } from "./sports";
 export type Film = {
   id: string; athlete_id: string; title: string; played_on: string | null; segment: string; source: string; source_url: string | null; provider: string | null;
   status: string; size_bytes: string | null; duration_s: number | null; source_deleted_at: string | null; is_demo: boolean; created_at: string;
-  stage: string | null; progress: number | null; message: string | null; error: string | null; error_code: string | null; attempts: number | null; max_attempts: number | null; cleanup: Cleanup | null; timings: Record<string, number> | null;
+  stage: string | null; progress: number | null; message: string | null; error: string | null; error_code: string | null; ahead: number; attempts: number | null; max_attempts: number | null; cleanup: Cleanup | null; timings: Record<string, number> | null;
 };
 export type Cleanup = { at: string; removed: string[]; bytes: number; original: string | null; verified: boolean };
 export type Obs = { id: string; type: string; skill: string; polarity: number; conf: number; t0: number; t1: number; outcome: string | null; status: string; note: string; detail: Record<string, unknown> };
@@ -15,7 +15,8 @@ export type Coverage = { duration_s: number; confirmed_s: number; probable_s: nu
 export type Assessment = { id: string; withheld: boolean; coverage: Coverage; skills: GameSkill[]; pipeline: string; created_at: string };
 
 const FILM = `select f.id, f.athlete_id, f.title, f.played_on::text, f.segment, f.source, f.source_url, f.provider, f.status, f.size_bytes, f.duration_s, f.source_deleted_at, f.is_demo, f.created_at,
-  j.stage, j.progress, j.message, j.error, j.error_code, j.attempts, j.max_attempts, j.cleanup, j.timings from films f left join jobs j on j.film_id = f.id`;
+  j.stage, j.progress, j.message, j.error, j.error_code, j.attempts, j.max_attempts, j.cleanup, j.timings,
+  (select count(*)::int from jobs x where x.state = 'queued' and x.run_after < j.run_after and j.state = 'queued') as ahead from films f left join jobs j on j.film_id = f.id`;
 
 export const films = (athleteId: string) => q<Film>(`${FILM} where f.athlete_id = $1 order by coalesce(f.played_on, f.created_at::date) desc, f.created_at desc`, [athleteId]);
 export const film = (id: string) => one<Film>(`${FILM} where f.id = $1`, [id]);

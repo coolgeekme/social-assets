@@ -11,6 +11,7 @@ type Report = { sport: string; pipeline: string; coverage: object; skills: objec
 const DIR = path.join(import.meta.dirname, "../../bench/results/demo"), EMAIL = "demo@example.com";
 
 export async function seedDemo(url = process.env.DATABASE_URL, password = process.env.DEMO_PASSWORD ?? randomBytes(9).toString("base64url")) {
+  if ((process.env.APP_URL ?? "").startsWith("https://") && !process.env.ALLOW_DEMO) throw new Error("This is a public site. Set ALLOW_DEMO=1 if you really want a demo login on it.");
   const files = (await readdir(DIR)).filter((f) => f.endsWith(".json")).sort(), db = new Client({ connectionString: url });
   await db.connect();
   try {
