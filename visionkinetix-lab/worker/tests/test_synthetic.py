@@ -21,4 +21,4 @@ def test_ball_never_teleports(name, spec):
 
 
 def test_splits_share_no_game():
-    a, b = ({tuple(v) for v in GAMES[k].values()} for k in ("dev", "test")); assert not a & b and not {v[:2] for v in a} & {v[:2] for v in b}
+    a, b, c = ({tuple(v[:2]) for v in GAMES[k].values()} for k in ("dev", "seen", "test")); assert not a & b and not a & c and not b & c

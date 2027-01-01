@@ -1,6 +1,6 @@
 """The accuracy benchmark. Renders the games if needed, runs the real pipeline, scores it, writes the results.
 
-    python bench/run.py --split dev         tune on these
+    python bench/run.py --split dev           tune on these (also --split seen)
     python bench/run.py --split test --write   report these; also rewrites worker/vklab/reliability.json
 
 Nothing was tuned on the test split. Each game is rebuilt from its seed, so anyone can reproduce it.
@@ -36,13 +36,16 @@ GAMES = {  # name: (preset, seed, possessions)
     "dev": {"dev_follow": ("follow", 11, 8), "dev_cuts": ("cuts", 21, 8), "dev_turn": ("turnovers", 41, 10),
             "dev_wide": ("wide", 31, 8), "dev_follow2": ("follow", 13, 10), "dev_turn2": ("turnovers", 44, 10),
             "dev_miss": ("mistakes", 51, 10), "dev_miss2": ("mistakes", 52, 10)},
-    "test": {"test_follow": ("follow", 12, 10), "test_cuts": ("cuts", 22, 8), "test_wide": ("wide", 32, 8), "test_turn": ("turnovers", 42, 10), "test_turn2": ("turnovers", 43, 10),
+    # Held out for the first two scorings. What they showed was then fixed, so they can't measure anything anymore.
+    "seen": {"test_follow": ("follow", 12, 10), "test_cuts": ("cuts", 22, 8), "test_wide": ("wide", 32, 8), "test_turn": ("turnovers", 42, 10), "test_turn2": ("turnovers", 43, 10),
              "test_follow3": ("follow", 14, 10), "test_cuts3": ("cuts", 24, 10), "test_turn3": ("turnovers", 45, 10),
              "test_miss": ("mistakes", 53, 10), "test_miss2": ("mistakes", 54, 10), "test_miss3": ("mistakes", 55, 10), "test_miss4": ("mistakes", 56, 10)},
+    # Made after the last change to the analyzer. Scored once.
+    "test": {"held_miss1": ("mistakes", 61, 10), "held_miss2": ("mistakes", 62, 10), "held_miss3": ("mistakes", 63, 10), "held_miss4": ("mistakes", 64, 10),
+             "held_turn1": ("turnovers", 65, 10), "held_turn2": ("turnovers", 66, 10), "held_follow": ("follow", 67, 10), "held_cuts": ("cuts", 68, 10)},
 }
 # A play type counts toward skills only if it clears all of these on held-out games. The last two stop a type from passing
 # by always saying "good": calls of each kind, good plays and mistakes, have to hold up on their own.
-FIRST_SCORED = {"test_follow", "test_cuts", "test_wide", "test_turn", "test_turn2"}      # scored once before the clear-cut and both-ways rules existed
 GATE = dict(min_calls=15, min_right=.80, min_each=5, min_right_each=.70)
 # These only ever say one thing (a cut is good, standing still is bad). Counting one without the other would tilt the skill, so they pass as a pair.
 PAIRS = {"static": "cut", "cut": "static", "pass": "turnover", "turnover": "pass"}
@@ -149,9 +152,7 @@ def main():
             (d / f"{name}.json").write_text(json.dumps(dict(meta=meta, gate=GATE, summary=S, verdicts=V, games=[dict(name=r["name"], athlete=r["athlete"], perception=r["perception"], timing=r["timing"]) for r in R]), indent=1, default=float))
         return V
     V = write(o.split, R, o.split)
-    if o.split == "test" and not o.only:
-        write("test-new", [r for r in R if r["name"] not in FIRST_SCORED], "test (only the games generated after the last rule change)")
-        if o.write: (HERE.parent / "worker/vklab/reliability.json").write_text(json.dumps({k: {x: v[x] for x in ("status", "right", "calls", "rate", "recall")} for k, v in V.items()}, indent=1) + "\n")
+    if o.write and o.split == "test" and not o.only: (HERE.parent / "worker/vklab/reliability.json").write_text(json.dumps({k: {x: v[x] for x in ("status", "right", "calls", "rate", "recall")} for k, v in V.items()}, indent=1) + "\n")
 
 
 if __name__ == "__main__": main()
