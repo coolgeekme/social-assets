@@ -20,6 +20,7 @@ from .base import Observation
 
 BASKET_MEMORY_S = 10      # camera motion adds up small errors, so a basket's spot is trusted this long after it was last seen
 MIN_TALL = .0625      # 80 px in a 1280-wide frame. Below this the ball is a dozen pixels and hands can't be told apart
+GUARDING = 1.         # body heights. Farther off than this it's often the help defender, and the man on the ball is someone else
 CLEAR_S = 2.2         # a possession shorter than this is too easy to misread to count
 DEPTH = 1.8      # from a normal stand, one step toward the camera moves the feet about 1/1.8 as far as one step sideways
 
@@ -430,7 +431,7 @@ class Basketball:
             b, o = c.bx(tid, f, 0), c.bx(r.tid, f, 2)
             if b is None or o is None: continue
             h = o[3] - o[1]; dist = lambda q: math.hypot((q[0] + q[2] - o[0] - o[2]) / 2, DEPTH * (q[3] - o[3])) / h
-            mates = [dist(q) for i, q, _ in c.people[f] if i != tid and i != r.tid and c.team_of(i, f) == 0]
+            mates = [dist(q) for i, q, _ in c.people[f] if i != tid and i != r.tid and c.team_of(i, f) != 1]      # an unreadable uniform could be a teammate
             d = dist(b); near = not mates or d <= min(mates) + .05; G.append((f, d, near))
             rm = c.goal(r, f)
             if rm is not None and c.whole(b) and c.whole(o): side.append(c.to_rim(feet(b), rm, h) <= c.to_rim(feet(o), rm, h) + .1)
@@ -441,7 +442,7 @@ class Basketball:
         if rs is not None:
             good = rs >= .7
             if good or rs <= .45:
-                out.append(Observation("on_ball_defense", t0, t1, "defense", 1 if good else -1, .6, "contained" if good else "beaten", d, "Stayed between the ball and the rim" if good else "Ball handler got to the rim side", clear=t1 - t0 >= CLEAR_S and c.sure(r)))
+                out.append(Observation("on_ball_defense", t0, t1, "defense", 1 if good else -1, .6, "contained" if good else "beaten", d, "Stayed between the ball and the rim" if good else "Ball handler got to the rim side", clear=t1 - t0 >= CLEAR_S and .15 <= gap <= GUARDING and c.sure(r)))
         if s is not None and c.target[s.f_rel] >= 0:
             b, o = c.bx(c.target[s.f_rel], s.f_rel), c.bx(r.tid, s.f_rel)
             if c.whole(b) and c.whole(o):

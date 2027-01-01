@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .appearance import NAMED, color_distance, sig_distance
+from .appearance import NAMED, sig_distance
 from .track import Track
 
 CONFIRMED, PROBABLE, UNKNOWN, REJECTED = "confirmed", "probable", "unknown", "rejected"
@@ -75,35 +75,50 @@ def split(tracks: list[Track]) -> list[Segment]:
     return out
 
 
+NEITHER = 20.                           # farther than this from both teams' colors: a referee or a coach. 99 in 100 players stay under 19
+BACKDROP = np.array([56., 9., 25.])     # wood floor and skin: what gets into a chest crop when a player crouches or turns
+_W = np.array([.5, 1., 1.])             # lightness counts half, because shadows change it
+
+
+def _mix(X: np.ndarray, U: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """How far each color sample is from "some of uniform U, some backdrop", and how much of it is backdrop."""
+    d = (BACKDROP - U) * _W; x = (X - U) * _W; m = np.clip(x @ d / (d @ d + 1e-6), 0, .9)
+    return np.linalg.norm(x - m[:, None] * d, axis=1), m
+
+
 def assign_teams(segs: list[Segment], prof: Profile) -> dict:
-    """Cluster torso colour; team 0 = the athlete's uniform colour, 1 = everyone else."""
-    S = [(s, s.sig()[:3]) for s in segs if len(s.obs) >= 5]
-    S = [(s, v) for s, v in S if not np.isnan(v).any()]
-    if len(S) < 4: return {}
-    X = np.array([v * (.6, 1, 1) for _, v in S]); w = np.array([len(s.obs) for s, _ in S], float)
+    """Team 0 = the athlete's uniform, 1 = the opponent's, -1 = can't tell or neither (referees).
+
+    Averaging a chest crop turns dark blue and black into the same brown once floor and skin get in. So every sample is judged as
+    a mix of uniform and backdrop, mostly-backdrop samples hardly count, and the evidence is added up over the whole segment."""
+    if prof.team_color not in NAMED: return {}
+    X = []
+    for s in segs:
+        clean = [o.sig[:3] for o in s.obs if o.occ < .3]; v = np.array(clean if len(clean) >= 3 else [o.sig[:3] for o in s.obs], float).reshape(-1, 3)
+        X.append(v[~np.isnan(v).any(1)])
+    n = np.array([len(x) for x in X]); A = np.concatenate(X) if X else np.zeros((0, 3)); of = np.repeat(np.arange(len(segs)), n)
+    if (n > 0).sum() < 4 or len(A) < 40: return {}
+    U = [np.array(NAMED[prof.team_color], float), np.array(NAMED[prof.opponent_color], float) if prof.opponent_color in NAMED and prof.opponent_color != prof.team_color else _other_uniform(A, np.array(NAMED[prof.team_color], float))]
+    for turn in range(6):
+        (r0, m0), (r1, m1) = _mix(A, U[0]), _mix(A, U[1]); own = np.where(r0 < r1, m0, m1)
+        ev = np.bincount(of, np.clip((r1 ** 2 - r0 ** 2) / 162, -2, 2) * (1 - own), len(segs)) / np.sqrt(np.maximum(n, 1))
+        if turn == 5: break
+        for k, (r, m) in enumerate(((r0, m0), (r1, m1))):        # learn the real shade from the cleanest samples
+            pick = (ev[of] > 0 if k == 0 else ev[of] < 0) & (m < .25) & (r < 30)
+            if pick.sum() > 50: U[k] = np.median(A[pick], 0)
+    if np.linalg.norm((U[0] - U[1]) * _W) < 6: return dict(centers=np.array(U))        # matching uniforms: color can't help
+    for i, s in enumerate(segs):
+        if not n[i]: continue
+        neither = float(np.median(np.minimum(r0, r1)[of == i])) > NEITHER
+        s.team = -1 if neither or abs(ev[i]) < 1 else int(ev[i] < 0); s.why["_teamd"] = -3. if neither else float(ev[i])
+    return dict(centers=np.array(U), mine=0)
+
+
+def _other_uniform(A: np.ndarray, mine: np.ndarray) -> np.ndarray:
+    """The opponent's color when nobody told us: the biggest group that fits neither the athlete's uniform nor the backdrop."""
     from scipy.cluster.vq import kmeans2
-    best = None
-    for seed in range(6):
-        for k in (2, 3):
-            c, l = kmeans2(X, k, minit="++", seed=seed)
-            d = np.linalg.norm(X - c[l], axis=1); cost = (w * d ** 2).sum() / w.sum() * (1 + .35 * (k - 2)) + 30 * (k - 2)
-            if best is None or cost < best[0]: best = (cost, c, l)
-    c = best[1] / (.6, 1, 1)
-    info = dict(centers=c)
-    if prof.team_color in NAMED:
-        dist = [color_distance(x, prof.team_color) for x in c]
-        # Jersey reads of the athlete's own number are stronger than a colour word.
-        votes = np.zeros(len(c))
-        for (s, _), l in zip(S, best[2]):
-            votes[l] += sum(cf for _, n, cf in s.reads if n == prof.number)
-        mine = int(np.argmax(votes)) if prof.number and votes.max() >= 1.2 and votes.max() > 2 * np.partition(votes, -2)[-2] else int(np.argmin(dist))
-        info["mine"] = mine
-        for s in segs:
-            v = s.sig()[:3]
-            if np.isnan(v).any(): continue
-            d = np.linalg.norm((c - v) * (.6, 1, 1), axis=1); s.team = 0 if int(np.argmin(d)) == mine else 1
-            o = np.min(np.delete(d, mine)); s.why["_teamd"] = (float(d[mine]), float(o))
-    return info
+    c, l = kmeans2(A * _W, 4, minit="++", seed=0); c = c / _W; size = np.bincount(l, minlength=4) / len(A); r, _ = _mix(c, A[np.linalg.norm((A - mine) * _W, axis=1).argsort()[:max(20, len(A) // 20)]].mean(0))
+    return c[int(np.argmax(np.where(size > .08, r, -1)))]
 
 
 def _unary(s: Segment, prof: Profile) -> float:
@@ -122,8 +137,7 @@ def _unary(s: Segment, prof: Profile) -> float:
         if neg: w["number_conflict"] = -min(14., sum(3.6 + 1.2 * (cf - .5) for cf in neg))
         if part: w["number_partial"] = -.2 * min(3, len(part))
     if "_teamd" in s.why:
-        a, b = s.why["_teamd"]; r = (b - a) / (a + b + 1e-6)
-        w["uniform"] = .7 * min(1, r * 2) if r > 0 else max(-6., 8 * r)
+        e = s.why["_teamd"]; w["uniform"] = .7 * min(1, e / 3) if e > 0 else max(-6., 1.5 * e)
     if not math.isnan(s.shoe): w["shoes"] = 1.1 if s.shoe >= .22 else (.3 if s.shoe >= .1 else -.7)
     if not math.isnan(s.sleeve): w["sleeve"] = 1.0 if s.sleeve >= .6 else (-.7 if s.sleeve <= .25 else 0.)
     s.why = {**{k: v for k, v in s.why.items() if k.startswith("_")}, **w}
