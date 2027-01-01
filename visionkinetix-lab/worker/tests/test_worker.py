@@ -115,9 +115,19 @@ def test_confirmation_round_trip(env, monkeypatch):
     assert seen[-1][2] == {4: 1, 7: -1} and job(w, f)["state"] == "done" and left(tmp) == [] and w.db.execute("select count(*) as n from candidates").fetchone()["n"] == 0
 
 
+def test_report_appears_only_after_the_film_is_gone(env, monkeypatch):
+    w, tmp = env; f = film(w, tmp); monkeypatch.setattr(W, "run", fake()); real = W.Worker.cleanup; seen = []
+    monkeypatch.setattr(W.Worker, "cleanup", lambda self, fid: (seen.append((job(w, f)["film_status"], job(w, f)["stage"])), real(self, fid))[1]); w.once()
+    assert seen == [("processing", "delete")] and job(w, f)["film_status"] == "ready" and job(w, f)["cleanup"]["verified"] and left(tmp) == []
+
+
 def test_janitor_finishes_a_deletion_that_was_interrupted(env, monkeypatch):
-    w, tmp = env; f = film(w, tmp); monkeypatch.setattr(W, "run", fake()); monkeypatch.setattr(W.Worker, "cleanup", lambda *a: None, raising=True); w.once(); assert left(tmp)
-    monkeypatch.undo(); os.environ.update(DATABASE_URL=w.db.info.dsn, VK_DATA_DIR=str(tmp)); assert w.janitor() and left(tmp) == []; os.environ.pop("VK_DATA_DIR"); assert job(w, f)["cleanup"]
+    w, tmp = env; f = film(w, tmp); monkeypatch.setattr(W, "run", fake()); real = W.Worker.cleanup
+    def broken(*a): raise OSError("disk went away")
+    monkeypatch.setattr(W.Worker, "cleanup", broken); w.once(); assert left(tmp) and job(w, f)["film_status"] == "processing"       # no report while the film exists
+    w.db.execute("update jobs set lease_until = now() - interval '1 second'"); assert not w.once()                                # and no second analysis
+    monkeypatch.setattr(W.Worker, "cleanup", real); assert w.janitor() and left(tmp) == []
+    j = job(w, f); assert j["cleanup"]["verified"] and (j["state"], j["film_status"]) == ("done", "ready") and w.db.execute("select count(*) as n from assessments").fetchone()["n"] == 1
 
 
 def test_janitor_removes_leftovers_of_deleted_films_and_stale_uploads(env, monkeypatch):

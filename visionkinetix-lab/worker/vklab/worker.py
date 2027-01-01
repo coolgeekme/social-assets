@@ -42,7 +42,7 @@ def work_dir(film_id) -> Path: return data_dir() / "work" / str(film_id)
 
 CLAIM = """
 update jobs set state = 'running', worker = %(me)s, attempts = attempts + 1, lease_until = now() + make_interval(secs => %(lease)s), started_at = coalesce(started_at, now()), error = null, error_code = null
-where id = (select id from jobs where (state = 'queued' and run_after <= now()) or (state = 'running' and lease_until < now() and attempts < max_attempts)
+where id = (select id from jobs where (state = 'queued' and run_after <= now()) or (state = 'running' and stage is distinct from 'delete' and lease_until < now() and attempts < max_attempts)
             order by run_after limit 1 for update skip locked)
 returning *"""
 
@@ -124,9 +124,18 @@ class Worker:
             own = self.db.execute("select 1 from jobs where id = %s and worker = %s and state = 'running' for update", (job["id"], ME)).fetchone()
             if not own: raise Lost
             self.save(film, R)
-            self.db.execute("update jobs set state = 'done', stage = 'done', progress = 1, message = 'Report ready', finished_at = now(), lease_until = null, timings = %s where id = %s", (json.dumps(timings), job["id"]))
-            self.db.execute("update films set status = 'ready', duration_s = %s where id = %s", (R.duration_s, fid))
-        self.cleanup(film["id"]); print(f"[{fid}] done in {time.time() - t0:.0f}s", flush=True)
+            self.db.execute("update jobs set stage = 'delete', progress = .99, message = 'Deleting the film', timings = %s where id = %s", (json.dumps(timings), job["id"]))
+            self.db.execute("update films set duration_s = %s where id = %s", (R.duration_s, fid))
+        # The analysis is safe now, so nothing below may send the job back for another try. The janitor finishes an interrupted deletion.
+        try: self.finish(fid); print(f"[{fid}] done in {time.time() - t0:.0f}s", flush=True)
+        except Exception: traceback.print_exc()
+
+    def finish(self, fid) -> None:
+        """Delete the film, then show the report. In that order, so a report on screen means the film is gone."""
+        self.cleanup(fid)
+        with self.db.transaction():
+            self.db.execute("update jobs set state = 'done', stage = 'done', progress = 1, message = 'Report ready', finished_at = now(), lease_until = null where film_id = %s and state = 'running' and stage = 'delete'", (fid,))
+            self.db.execute("update films set status = 'ready' where id = %s and status = 'processing'", (fid,))
 
     def save(self, film: dict, R) -> None:
         r = R.report; self.db.execute("delete from assessments where film_id = %s", (film["id"],))
@@ -176,7 +185,7 @@ class Worker:
     def janitor(self) -> list[str]:
         """Everything that could leave film behind: crashes between save and delete, abandoned or failed jobs, deleted films."""
         out = []
-        for r in self.db.execute("select f.id from films f join jobs j on j.film_id = f.id where f.status = 'ready' and not f.is_demo and j.cleanup is null"): self.cleanup(r["id"]); out.append(f"finished {r['id']}")
+        for r in self.db.execute("select film_id as id from jobs where state = 'running' and stage = 'delete' and lease_until < now()"): self.finish(r["id"]); out.append(f"finished {r['id']}")
         for r in self.db.execute("select j.film_id as id from jobs j join films f on f.id = j.film_id where j.state = 'failed' and j.cleanup is null and j.finished_at < now() - make_interval(secs => %s)", (FAILED_TTL_H * 3600,)): self.cleanup(r["id"]); out.append(f"failed {r['id']}")
         for r in self.db.execute("select film_id as id from jobs where state = 'running' and lease_until < now() and attempts >= max_attempts"):
             self.db.execute("update jobs set state = 'failed', error_code = 'crash', error = 'The analyzer stopped three times on this film.', finished_at = now() where film_id = %s", (r["id"],))
