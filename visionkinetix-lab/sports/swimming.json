@@ -1,0 +1,6 @@
+{
+  "id": "swimming", "name": "Swimming", "analysis": "planned",
+  "positions": ["Freestyle", "Backstroke", "Breaststroke", "Butterfly", "IM"], "levels": ["Novice", "Club", "High school", "College"],
+  "cues": [{"id": "cap_color", "label": "Cap color", "type": "color", "used": "automatic"}],
+  "skills": [], "drills": []
+}

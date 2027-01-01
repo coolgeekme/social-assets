@@ -1,0 +1,6 @@
+{
+  "id": "pickleball", "name": "Pickleball", "analysis": "planned",
+  "positions": ["Singles", "Doubles left", "Doubles right"], "levels": ["Beginner", "3.0", "3.5", "4.0", "4.5+"],
+  "cues": [{"id": "shoe_color", "label": "Shoe color", "type": "color", "used": "automatic"}],
+  "skills": [], "drills": []
+}

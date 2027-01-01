@@ -1,0 +1,27 @@
+import { one, q } from "@/lib/db";
+import { Fail, body, filmFor, parent, route } from "@/lib/http";
+import { BeginUpload } from "@/lib/schemas";
+import { partCount, storage, storageNamed } from "@/lib/storage";
+
+type Row = { id: string; adapter: string; storage_key: string; provider_upload_id: string | null; fingerprint: string; size_bytes: string; part_size: string; completed_at: string | null };
+
+/** Start an upload, or pick up where the same file left off. */
+export const POST = route<{ id: string }>(async (req, { id }) => {
+  await parent();
+  const { film } = await filmFor(id), b = await body(req, BeginUpload);
+  if (!["awaiting_file", "uploading"].includes(film.status)) throw new Fail(409, "This film already has its file.", "has_file");
+  let u = await one<Row>("select * from uploads where film_id = $1", [id]);
+  if (u && (u.fingerprint !== b.fingerprint || Number(u.size_bytes) !== b.size)) {          // a different file: drop the old parts
+    await storageNamed(u.adapter).remove(`films/${id}`, { ...u, size_bytes: Number(u.size_bytes), part_size: Number(u.part_size) });
+    await q("delete from uploads where id = $1", [u.id]); u = null;
+  }
+  const st = u ? storageNamed(u.adapter) : storage();
+  if (!u) {
+    const key = `films/${id}/source`, ref = await st.begin(key, b.size);
+    u = await one<Row>("insert into uploads (film_id, adapter, storage_key, provider_upload_id, filename, fingerprint, size_bytes, part_size) values ($1,$2,$3,$4,$5,$6,$7,$8) returning *", [id, st.name, key, ref, b.name, b.fingerprint, b.size, st.partSize(b.size)]);
+    await q("update films set status = 'uploading', size_bytes = $2 where id = $1", [id, b.size]);
+  }
+  const size = Number(u!.size_bytes), part = Number(u!.part_size);
+  const have = st.list ? (await st.list({ ...u!, size_bytes: size, part_size: part })).map((p) => p.n) : (await q<{ n: number }>("select n from upload_parts where upload_id = $1 order by n", [u!.id])).map((r) => r.n);
+  return { upload_id: u!.id, mode: st.name, part_size: part, parts: partCount(size, part), have };
+});

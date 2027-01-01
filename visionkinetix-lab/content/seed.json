@@ -1,0 +1,475 @@
+{
+ "_about": "Real YouTube videos found through web search on 2027-01-01. Titles are the creators' own. Nothing is downloaded or rehosted: items play only through YouTube's embed player. `npm run verify:content` checks each one with YouTube's oEmbed endpoint and fills in the channel name.",
+ "basketball": [
+  {
+   "youtube_id": "Q9rqFgaMgBM",
+   "kind": "short",
+   "title": "Proper Layup Footwork Explained",
+   "skills": [
+    "finishing"
+   ]
+  },
+  {
+   "youtube_id": "dHyXpVX00Mk",
+   "kind": "short",
+   "title": "This Layup Footwork Gives You Options",
+   "skills": [
+    "finishing"
+   ]
+  },
+  {
+   "youtube_id": "PxiYYhSfVwY",
+   "kind": "short",
+   "title": "Upgrade Your LAYUP PACKAGE With This Simple Finishing Drill",
+   "skills": [
+    "finishing"
+   ]
+  },
+  {
+   "youtube_id": "sB3Pljfqy9U",
+   "kind": "short",
+   "title": "Layup Drill - Finishing Under Pressure",
+   "skills": [
+    "finishing"
+   ]
+  },
+  {
+   "youtube_id": "_sf0CrcVtZA",
+   "kind": "video",
+   "title": "3 Finishing Drills For BEGINNERS",
+   "skills": [
+    "finishing"
+   ]
+  },
+  {
+   "youtube_id": "G9wf_5gjEMM",
+   "kind": "video",
+   "title": "50 Best Finishes At The Rim (Layup Package)",
+   "skills": [
+    "finishing"
+   ]
+  },
+  {
+   "youtube_id": "6eqFSiA5wIA",
+   "kind": "video",
+   "title": "Finish under Pressure! 3 Full Speed Layup Drills Basketball",
+   "skills": [
+    "finishing"
+   ]
+  },
+  {
+   "youtube_id": "jIGz6flxoQ8",
+   "kind": "video",
+   "title": "Footwork For PERFECT LAYUPS In Basketball",
+   "skills": [
+    "finishing"
+   ]
+  },
+  {
+   "youtube_id": "wmxQ3G7KIH4",
+   "kind": "short",
+   "title": "Want PERFECT Defensive Closeouts In Basketball? Watch This Now",
+   "skills": [
+    "defense"
+   ]
+  },
+  {
+   "youtube_id": "UkS_eHLRgxQ",
+   "kind": "short",
+   "title": "Best Closeout Footwork for Basketball Defense",
+   "skills": [
+    "defense"
+   ]
+  },
+  {
+   "youtube_id": "8bl900mytGY",
+   "kind": "video",
+   "title": "HOW TO NOT GET BLOWN BY ON DEFENSE",
+   "skills": [
+    "defense"
+   ]
+  },
+  {
+   "youtube_id": "112pBrCAzSo",
+   "kind": "video",
+   "title": "The Drill That Helps You Stay in Front on Defense",
+   "skills": [
+    "defense"
+   ]
+  },
+  {
+   "youtube_id": "lFY__uSOJIY",
+   "kind": "video",
+   "title": "3 Defense Drills - Closeouts, Defensive Slides, Deflections",
+   "skills": [
+    "defense"
+   ]
+  },
+  {
+   "youtube_id": "s8WxcLbmLD8",
+   "kind": "video",
+   "title": "Basketball Defensive Slide Drill",
+   "skills": [
+    "defense"
+   ]
+  },
+  {
+   "youtube_id": "g3VcA1cc0d8",
+   "kind": "video",
+   "title": "Tony Pujol: Perfect Defensive Slide",
+   "skills": [
+    "defense"
+   ]
+  },
+  {
+   "youtube_id": "1X-b3EPdSb0",
+   "kind": "video",
+   "title": "Basketball Drills: Defending Against the Ball Handler",
+   "skills": [
+    "defense"
+   ]
+  },
+  {
+   "youtube_id": "rtWx_1cnLB0",
+   "kind": "short",
+   "title": "How to do a PULL-UP JUMPER in Basketball",
+   "skills": [
+    "shooting"
+   ]
+  },
+  {
+   "youtube_id": "6qTUj818flI",
+   "kind": "short",
+   "title": "Develop a SMOOTH Pull-Up Jumper After Doing This Drill",
+   "skills": [
+    "shooting"
+   ]
+  },
+  {
+   "youtube_id": "nbjCJJknaNM",
+   "kind": "short",
+   "title": "Build a PERFECT Jump Shot With This Drill",
+   "skills": [
+    "shooting"
+   ]
+  },
+  {
+   "youtube_id": "mFMr9tVy4Vo",
+   "kind": "short",
+   "title": "Increase POWER & ACCURACY in Your Jump Shot With This Simple Drill",
+   "skills": [
+    "shooting"
+   ]
+  },
+  {
+   "youtube_id": "S0S0yqWHJ1E",
+   "kind": "short",
+   "title": "The Best PULL-UP Jumper Tutorial",
+   "skills": [
+    "shooting"
+   ]
+  },
+  {
+   "youtube_id": "BCoxJlWlkAo",
+   "kind": "short",
+   "title": "Triangle Shooting Drill: Gamify Your Pull-Up Jump Shots",
+   "skills": [
+    "shooting"
+   ]
+  },
+  {
+   "youtube_id": "ow16151mQDE",
+   "kind": "video",
+   "title": "CATCH and SHOOT Drill for Shooting Footwork",
+   "skills": [
+    "shooting"
+   ]
+  },
+  {
+   "youtube_id": "r6plGsE7gO0",
+   "kind": "video",
+   "title": "Shooting Drill for Catch & Shoot",
+   "skills": [
+    "shooting"
+   ]
+  },
+  {
+   "youtube_id": "S38f8FeEBn8",
+   "kind": "video",
+   "title": "Catch and Shoot/Pullup Shooting Drills",
+   "skills": [
+    "shooting"
+   ]
+  },
+  {
+   "youtube_id": "kfnn0Kq8WrI",
+   "kind": "short",
+   "title": "Off-Ball Basketball Movement: Change Speed, Change Direction (Cuts)",
+   "skills": [
+    "off_ball"
+   ]
+  },
+  {
+   "youtube_id": "xQxLSFoszEM",
+   "kind": "short",
+   "title": "Cut Backdoor In Basketball",
+   "skills": [
+    "off_ball"
+   ]
+  },
+  {
+   "youtube_id": "qwBWQYpctoU",
+   "kind": "short",
+   "title": "How To Cut Backdoor In Basketball",
+   "skills": [
+    "off_ball"
+   ]
+  },
+  {
+   "youtube_id": "igT90HjVEsI",
+   "kind": "video",
+   "title": "How To Move Without The Ball (Off-Ball Movement and Cuts)",
+   "skills": [
+    "off_ball"
+   ]
+  },
+  {
+   "youtube_id": "WroPgI_Bh8s",
+   "kind": "video",
+   "title": "How we teach to cut and get open in basketball (episode 5)",
+   "skills": [
+    "off_ball"
+   ]
+  },
+  {
+   "youtube_id": "ArQZdURgFxA",
+   "kind": "video",
+   "title": "6 Off Ball Cuts Every Player Should Know (Part 1: Backdoor Cuts)",
+   "skills": [
+    "off_ball"
+   ]
+  },
+  {
+   "youtube_id": "O4EX3P76h_U",
+   "kind": "video",
+   "title": "The Backdoor Cut",
+   "skills": [
+    "off_ball"
+   ]
+  },
+  {
+   "youtube_id": "gSM6ruk0WKA",
+   "kind": "video",
+   "title": "Score More Points Without The Ball",
+   "skills": [
+    "off_ball"
+   ]
+  },
+  {
+   "youtube_id": "0AwT7cWKhOw",
+   "kind": "short",
+   "title": "ELITE Ball Handling Drill For Better Ball Control",
+   "skills": [
+    "ball_handling"
+   ]
+  },
+  {
+   "youtube_id": "H9swEjK4p3Y",
+   "kind": "short",
+   "title": "17 At-Home Basketball Drills",
+   "skills": [
+    "ball_handling"
+   ]
+  },
+  {
+   "youtube_id": "9eYEjDgE4H0",
+   "kind": "video",
+   "title": "Dribbling Drill ALL Basketball Players Should Do",
+   "skills": [
+    "ball_handling"
+   ]
+  },
+  {
+   "youtube_id": "74NnYinbI1w",
+   "kind": "video",
+   "title": "GET A TIGHTER HANDLE IN 5 MINUTES!",
+   "skills": [
+    "ball_handling"
+   ]
+  },
+  {
+   "youtube_id": "q-tg_pGEXfU",
+   "kind": "video",
+   "title": "10 Dribbling Drills That FIX Weak Handles FAST (Do These Daily!)",
+   "skills": [
+    "ball_handling"
+   ]
+  },
+  {
+   "youtube_id": "wP8mEp_yn7U",
+   "kind": "video",
+   "title": "Get TIGHT Handles With These COMBOS & Basketball Handling Drills!",
+   "skills": [
+    "ball_handling"
+   ]
+  },
+  {
+   "youtube_id": "_76zAmoo47U",
+   "kind": "video",
+   "title": "The Daily Workout That Fixes any Weak Handle",
+   "skills": [
+    "ball_handling"
+   ]
+  },
+  {
+   "youtube_id": "0xd4TpJry4k",
+   "kind": "short",
+   "title": "1 handed pass fake off the dribble",
+   "skills": [
+    "passing"
+   ]
+  },
+  {
+   "youtube_id": "ncjnfT1diOA",
+   "kind": "short",
+   "title": "How to Read the PICK & ROLL",
+   "skills": [
+    "decision_making",
+    "passing"
+   ]
+  },
+  {
+   "youtube_id": "6_XRpEjzLNE",
+   "kind": "video",
+   "title": "Drive and Kick - Basketball Shooting Drill",
+   "skills": [
+    "passing"
+   ]
+  },
+  {
+   "youtube_id": "e0kHKBw8aTQ",
+   "kind": "video",
+   "title": "Basketball Drive and Kick Drill",
+   "skills": [
+    "passing"
+   ]
+  },
+  {
+   "youtube_id": "Bc2f9sCsN9A",
+   "kind": "video",
+   "title": "Basketball Fundamentals - Ball Control & Passing",
+   "skills": [
+    "passing",
+    "ball_handling"
+   ]
+  },
+  {
+   "youtube_id": "AzGSQMy2L2w",
+   "kind": "video",
+   "title": "Drive and Kick Basketball Drill",
+   "skills": [
+    "passing"
+   ]
+  },
+  {
+   "youtube_id": "YdpRmdGQ2GU",
+   "kind": "video",
+   "title": "Decision Making Basketball Shooting Drill: Drive, Kick, Read",
+   "skills": [
+    "decision_making",
+    "passing"
+   ]
+  },
+  {
+   "youtube_id": "E4GgoIlbN6E",
+   "kind": "video",
+   "title": "4 Basketball Drills That Teach Players to Make Decisions",
+   "skills": [
+    "decision_making"
+   ]
+  },
+  {
+   "youtube_id": "bOyPDFULWzk",
+   "kind": "video",
+   "title": "DRILL: Decision Making Drill - Read & Reaction",
+   "skills": [
+    "decision_making"
+   ]
+  },
+  {
+   "youtube_id": "SaBIaWhL9jw",
+   "kind": "video",
+   "title": "Basketball Shooting Drills: Improve Scanning and Decision-Making in 1-on-0 Workout",
+   "skills": [
+    "decision_making",
+    "shooting"
+   ]
+  },
+  {
+   "youtube_id": "c7aOHMgwbqw",
+   "kind": "video",
+   "title": "2 on 2 Drive and Kick",
+   "skills": [
+    "decision_making",
+    "defense"
+   ]
+  },
+  {
+   "youtube_id": "O8O0GwYfHjY",
+   "kind": "video",
+   "title": "1v1 Transition Defense Closeouts Drill",
+   "skills": [
+    "transition",
+    "defense"
+   ]
+  },
+  {
+   "youtube_id": "1LxBSNKO26o",
+   "kind": "video",
+   "title": "Using The Whole Floor In Transition",
+   "skills": [
+    "transition"
+   ]
+  },
+  {
+   "youtube_id": "f3hQoPGB_Gw",
+   "kind": "video",
+   "title": "Transition Drill For Basketball",
+   "skills": [
+    "transition"
+   ]
+  },
+  {
+   "youtube_id": "3VT5-ewrRoM",
+   "kind": "video",
+   "title": "Improve Your Transition Offense with Hoiberg's \"Speed\" Drill!",
+   "skills": [
+    "transition"
+   ]
+  },
+  {
+   "youtube_id": "zQWQ5F3D7SU",
+   "kind": "video",
+   "title": "The Transition Drill That Trains Pace, Spacing and \"A Shots\"",
+   "skills": [
+    "transition"
+   ]
+  },
+  {
+   "youtube_id": "6G6pbv0zdM8",
+   "kind": "video",
+   "title": "Full Court Transition Drill",
+   "skills": [
+    "transition"
+   ]
+  },
+  {
+   "youtube_id": "otMF7We-PdY",
+   "kind": "video",
+   "title": "Get Your Post Sprinting Rim to Rim",
+   "skills": [
+    "transition"
+   ]
+  }
+ ]
+}

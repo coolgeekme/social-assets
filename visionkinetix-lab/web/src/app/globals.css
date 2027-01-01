@@ -1,0 +1,57 @@
+@import "tailwindcss";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/barlow-condensed/800.css";
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  --color-*: initial;
+  --color-bg: #0a0a0a;
+  --color-card: #121212;
+  --color-raise: #1a1a1a;
+  --color-line: #27272a;
+  --color-line2: #3f3f46;
+  --color-ink: #fafafa;
+  --color-dim: #a1a1aa;
+  --color-faint: #85858f;
+  --color-red: #ff3b30;
+  --color-red2: #ff5c53;
+  --color-green: #00ff88;
+  --color-amber: #ffab00;
+  --color-black: #000;
+  --color-white: #fff;
+  --color-transparent: transparent;
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --font-head: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --radius-sm: 3px;
+}
+
+@layer base {
+  html { color-scheme: dark; background: var(--color-bg); -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-bg font-sans text-[15px] leading-normal text-ink antialiased; }
+  h1, h2, h3 { @apply font-head font-extrabold uppercase leading-[.95] tracking-tight; text-wrap: balance; }
+  button, a, label, summary, select { touch-action: manipulation; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-red2); outline-offset: 2px; }
+  ::selection { background: var(--color-red); color: #0a0a0a; }
+}
+
+@layer components {
+  .card { @apply rounded-sm border border-line bg-card; box-shadow: inset 0 1px 0 rgb(255 255 255 / .04); }
+  .btn-red, .btn-line, .btn-text { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-4 text-sm font-bold transition-colors disabled:opacity-45; }
+  /* Ink on red: #0a0a0a on #ff3b30 is 5.9:1. White would be 3.5:1. */
+  .btn-red { @apply bg-red text-bg hover:bg-red2; }
+  .btn-line { @apply border border-line2 text-ink hover:bg-raise; }
+  .btn-text { @apply px-2 text-dim hover:text-ink; }
+  .field { @apply min-h-11 w-full rounded-sm border border-line2 bg-bg px-3 text-base text-ink placeholder:text-faint; }
+  select.field { appearance: none; padding-right: 2.25rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a1a1aa' stroke-width='2'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .75rem center; }
+  .num { @apply font-mono tabular-nums; }
+}
+
+/* The court-side monitor grid from the VisionKinetix brand, used once per view at most. */
+.grid-bg { background-image: linear-gradient(rgb(255 255 255 / .028) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .028) 1px, transparent 1px); background-size: 40px 40px; }
+.no-bar { scrollbar-width: none; } .no-bar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

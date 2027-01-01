@@ -1,0 +1,135 @@
+"""The accuracy benchmark. Renders the games if needed, runs the real pipeline, scores it, writes the results.
+
+    python bench/run.py --split dev         tune on these
+    python bench/run.py --split test --write   report these; also rewrites worker/vklab/reliability.json
+
+Nothing was tuned on the test split. Each game is rebuilt from its seed, so anyone can reproduce it.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import pickle
+import platform
+import subprocess
+import sys
+import time
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent / "worker"), str(HERE / "synthetic")]
+import score as SC                                              # noqa: E402
+from vklab import __version__, models                           # noqa: E402
+from vklab.assess import wilson                                 # noqa: E402
+from vklab.identify import gather                               # noqa: E402
+from vklab.identity import CONFIRMED, Profile, resolve          # noqa: E402
+from vklab.perceive import perceive                             # noqa: E402
+from vklab.sports.basketball import Basketball, Ctx             # noqa: E402
+from vklab.video import probe                                   # noqa: E402
+
+GAMES = {  # name: (preset, seed, possessions)
+    "dev": {"dev_follow": ("follow", 11, 8), "dev_cuts": ("cuts", 21, 8), "dev_turn": ("turnovers", 41, 10)},
+    "test": {"test_follow": ("follow", 12, 10), "test_cuts": ("cuts", 22, 8), "test_wide": ("wide", 32, 8), "test_turn": ("turnovers", 42, 10), "test_turn2": ("turnovers", 43, 10)},
+}
+GATE = dict(min_calls=15, min_right=.80)     # a play type counts toward skills only if it clears both, on held-out games
+HOURLY = .17                                 # USD, a 4-core general-purpose cloud VM; assumption, see docs/BENCHMARK.md
+
+
+def game(name: str, spec, root: Path) -> Path:
+    v = root / f"{name}.mp4"
+    if not v.exists() or not v.with_suffix(".json").exists():
+        subprocess.check_call([sys.executable, str(HERE / "synthetic/render.py"), "--preset", spec[0], "--seed", str(spec[1]), "--possessions", str(spec[2]), "--fps", "15", "--out", str(root / name)])
+    return v
+
+
+def profile(G: dict, number: str | None = None) -> Profile:
+    p = G["profile"]; me = number is None
+    return Profile(str(p["number"]) if me else number, p["team_color"], p["opponent_color"], p["shoe_color"] if me else None, p["sleeve"] if me else None, None)
+
+
+def state(name: str, v: Path, G: dict, root: Path, fps: float):
+    """Perception and jersey reading, cached per pipeline version so scoring can be rerun in seconds."""
+    w = root / "work" / f"{name}_{fps:g}"; f = w / "state.pkl"
+    if f.exists(): return pickle.loads(f.read_bytes())
+    pr = probe(str(v)); prof = profile(G); t0 = time.time(); P, crops = perceive(str(v), pr, models.detector(1), w, fps, shoe_color=prof.shoe_color); t1 = time.time()
+    segs = gather(P, crops, prof); t2 = time.time(); s = (P, segs, dict(film_s=pr.duration, perceive_s=t1 - t0, identify_s=t2 - t1)); f.write_bytes(pickle.dumps(s)); return s
+
+
+def reset(segs, prof, fps):
+    for s in segs: s.llr = 0.; s.human = 0
+    return resolve(segs, prof, fps)
+
+
+def evaluate(name: str, v: Path, poss: int, root: Path, fps: float) -> dict:
+    G = json.loads(v.with_suffix(".json").read_text()); P, segs, tm = state(name, v, G, root, fps); T = SC.Truth(G, poss); T.dur = min(T.dur, P.t[-1])
+    P.tracks = list({s.track.tid: s.track for s in segs}.values()); M = SC.match_players(T, P); prof = profile(G); out = dict(name=name, timing=tm)
+    # The athlete, exactly as the product runs it.
+    segs = reset(segs, prof, P.fps); t0 = time.time(); c = Ctx(P, segs); obs = Basketball().observe(c); tm["events_s"] = time.time() - t0
+    out["perception"] = SC.perception(T, P, c); out["athlete"] = SC.identity(T, P, segs, M); out["end_to_end"] = SC.match(T.observations(T.target), obs)
+    out["shots"] = [(round(P.t[s.f_rel], 1), s.outcome) for s in c.shots]
+    # Every player in turn with perfect identity, to score play recognition on its own.
+    out["events"] = SC.events_all(T, P, segs, M, c)
+    # Same film, asking for each teammate's number: many more identity trials at no extra cost. Shoe colour is unknown for them.
+    mates = []
+    for p in T.s.players.values():
+        if p.team != T.team[T.target] or p.pid == T.target: continue
+        T2 = T.target; T.target = p.pid; r = SC.identity(T, P, reset(segs, profile(G, str(p.number)), P.fps), M); T.target = T2
+        if r["visible_s"] > 5: mates.append(r)
+    out["teammates"] = mates
+    # A number nobody wears. Anything confirmed here is an invented athlete.
+    worn = {str(p.number) for p in T.s.players.values()}; ghosts = [str(n) for n in (77, 48, 96, 5) if str(n) not in worn][:3]
+    out["ghost_s"] = [sum(len(s.obs) for s in reset(segs, profile(G, n), P.fps) if s.status == CONFIRMED) / P.fps for n in ghosts]
+    return out
+
+
+def pool(R: list[dict]) -> dict:
+    def total(key): t = defaultdict(Counter); [t[k].update(v) for r in R for k, v in r[key].items()]; return {k: dict(v) for k, v in sorted(t.items())}
+    def ident(L): s = {k: float(sum(x[k] for x in L)) for k in ("visible_s", "confirmed_s", "confirmed_right_s", "wrong_player_s", "missed_s", "probable_right_s", "mixed_segments", "wrong_segments")}; s["found"] = s["confirmed_right_s"] / max(1e-9, s["confirmed_right_s"] + s["missed_s"]); s["right_when_sure"] = 1 - s["wrong_player_s"] / max(1e-9, s["confirmed_s"]); return s
+    p = {k: float(np.average([r["perception"][k] for r in R], weights=[r["perception"][w] for r in R])) for k, w in (("person_recall", "persons"), ("ball_recall", "balls"), ("ball_wrong", "balls"), ("rim_recall", "rims"))}
+    t = {k: float(sum(r["timing"][k] for r in R)) for k in ("film_s", "perceive_s", "identify_s", "events_s")}; x = (t["perceive_s"] + t["identify_s"] + t["events_s"]) / t["film_s"]
+    return dict(perception=p, athlete=ident([r["athlete"] for r in R]), teammates=ident([m for r in R for m in r["teammates"]]), trials=sum(len(r["teammates"]) for r in R) + len(R), ghost_s=float(sum(sum(r["ghost_s"]) for r in R)), ghosts=sum(len(r["ghost_s"]) for r in R),
+                events=total("events"), end_to_end=total("end_to_end"), timing=dict(**t, seconds_per_film_second=x, half_hour_half_hours=x * 32 / 60, cloud_usd_per_half=x * 32 / 60 * HOURLY))
+
+
+def verdicts(E: dict) -> dict:
+    """What each play type earned. `right` = its calls that matched the truth, out of all calls it made."""
+    out = {}
+    for k, c in E.items():
+        g = lambda n: c.get(n, 0); found, truth = g("tp"), g("tp") + g("fn"); neutral = k in ("catch", "drive")
+        right, calls = (found, found + g("fp")) if neutral else (g("right"), g("right") + g("wrong") + g("fp_called"))
+        r = right / calls if calls else None; lo = wilson(right, calls)[0] if calls else None; ok = calls >= GATE["min_calls"] and r >= GATE["min_right"]
+        out[k] = dict(status="tested" if ok else "experimental", right=right, calls=calls, rate=None if r is None else round(r, 3), lo=None if lo is None else round(lo, 3), found=found, truth=truth, recall=round(found / truth, 3) if truth else None)
+    return out
+
+
+def report(split: str, S: dict, V: dict, meta: dict) -> str:
+    p = lambda x: "n/a" if x is None else f"{x:.0%}"; a, m, t, q = S["athlete"], S["teammates"], S["timing"], S["perception"]
+    L = [f"# Benchmark results: {split} games", "", f"Generated by `python bench/run.py --split {split}` on {meta['date']}. Pipeline {meta['pipeline']}, {meta['fps']:g} analyzed frames per second, {meta['machine']}.",
+         f"{meta['games']} computer-generated games, {t['film_s'] / 60:.1f} minutes. **These numbers don't transfer to real gym film.** See docs/BENCHMARK.md.", "", "## Who is who", "", "| | Your athlete | Each teammate in turn |", "|---|---|---|",
+         f"| Time on film | {a['visible_s']:.0f} s | {m['visible_s']:.0f} s |", f"| Found and confirmed | {p(a['found'])} | {p(m['found'])} |", f"| Missed or unsure | {a['missed_s']:.0f} s | {m['missed_s']:.0f} s |", f"| **Wrong player confirmed** | {a['wrong_player_s']:.1f} s ({1 - a['right_when_sure']:.1%}) | {m['wrong_player_s']:.1f} s ({1 - m['right_when_sure']:.1%}) |",
+         f"| Segments mostly the wrong player | {a['wrong_segments']:.0f} | {m['wrong_segments']:.0f} |", "", f"Asked {S['ghosts']} times for a jersey number nobody wears: {S['ghost_s']:.1f} s confirmed (should be 0).", "",
+         "## What was seen", "", "| Players | Ball | Ball placed wrong | Rim |", "|---|---|---|---|", f"| {p(q['person_recall'])} found | {p(q['ball_recall'])} found | {p(q['ball_wrong'])} of placements | {p(q['rim_recall'])} found |", "",
+         "## Plays", "", f"Scored on all players with known identity. A type counts toward skills only with at least {GATE['min_calls']} calls and {GATE['min_right']:.0%} of them right.", "", "| Play | Happened | Seen | Calls right | At worst (80%) | Counts? |", "|---|---|---|---|---|---|"]
+    for k, v in V.items(): L.append(f"| {k.replace('_', ' ')} | {v['truth']} | {v['found']} ({p(v['recall'])}) | {v['right']} of {v['calls']} ({p(v['rate'])}) | {p(v['lo'])} | {'yes' if v['status'] == 'tested' else 'no'} |")
+    L += ["", "## Time and cost", "", "| | |", "|---|---|", f"| Compute per second of film | {t['seconds_per_film_second']:.2f} s |", f"| A 32-minute half | {t['half_hour_half_hours']:.1f} hours |", "| On your own computer | $0 in fees |", f"| Same CPU in the cloud | about ${t['cloud_usd_per_half']:.2f} at ${HOURLY:.2f} an hour (assumed price) |", ""]
+    return "\n".join(L)
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--split", default="test", choices=list(GAMES)); ap.add_argument("--only"); ap.add_argument("--fps", type=float, default=15.); ap.add_argument("--root", default=os.environ.get("VK_BENCH_OUT", str(HERE / "out"))); ap.add_argument("--write", action="store_true"); o = ap.parse_args()
+    root = Path(o.root); root.mkdir(parents=True, exist_ok=True); R = []
+    for n, spec in GAMES[o.split].items():
+        if o.only and n not in o.only.split(","): continue
+        v = game(n, spec, root); r = evaluate(n, v, spec[2], root, o.fps); R.append(r); a = r["athlete"]; print(f"{n}: found {a['recall']:.0%}, wrong player {a['wrong_player_s']:.1f}s, {sum(v for k, v in r['timing'].items() if k != 'film_s') / r['timing']['film_s']:.1f}x film time", flush=True)
+    S = pool(R); V = verdicts(S["events"]); meta = dict(date=time.strftime("%Y-%m-%d"), pipeline=__version__, fps=o.fps, games=len(R), machine=f"{os.cpu_count()} CPU cores, no GPU, {platform.system()} {platform.machine()}")
+    print(report(o.split, S, V, meta))
+    if o.write:
+        d = HERE / "results"; d.mkdir(exist_ok=True); (d / f"{o.split}.md").write_text(report(o.split, S, V, meta)); (d / f"{o.split}.json").write_text(json.dumps(dict(meta=meta, gate=GATE, summary=S, verdicts=V, games=[dict(name=r["name"], athlete=r["athlete"], perception=r["perception"], timing=r["timing"]) for r in R]), indent=1, default=float))
+        if o.split == "test": (HERE.parent / "worker/vklab/reliability.json").write_text(json.dumps({k: {x: v[x] for x in ("status", "right", "calls", "rate", "recall")} for k, v in V.items()}, indent=1) + "\n")
+
+
+if __name__ == "__main__": main()

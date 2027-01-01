@@ -1,0 +1,18 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+.data/
+__pycache__/
+.pytest_cache/
+test-results/
+playwright-report/
+bench/out/
+# film never goes in the repo
+*.mp4
+*.mov
+*.mkv
+*.MOV
+*.MP4

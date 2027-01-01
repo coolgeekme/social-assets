@@ -1,0 +1,8 @@
+{
+ "crops": 201,
+ "median_height_px": 137,
+ "no_pose_found": 0.109,
+ "wrist_within_5pct_height": 0.469,
+ "wrist_within_10pct_height": 0.601,
+ "median_error_pct_height": 5.8
+}

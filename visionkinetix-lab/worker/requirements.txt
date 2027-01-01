@@ -1,0 +1,8 @@
+# CPU only. Permissive licences, except psycopg (LGPL, used as an unmodified library). See docs/LICENSES.md.
+numpy>=2.0
+scipy>=1.14
+opencv-python-headless>=4.10
+onnx>=1.16
+onnxruntime>=1.19
+rapidocr-onnxruntime>=1.4
+psycopg[binary]>=3.2

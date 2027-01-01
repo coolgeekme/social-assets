@@ -1,0 +1,31 @@
+"""Sport plug-in contract. A sport turns tracks of a *confirmed* athlete into observations.
+
+To add pickleball or swimming: add sports/<name>.json (skills, cues, drills) at the repo root,
+implement `SportAnalyzer`, and register it. Everything else (queue, identity, storage, feed) is shared.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from typing import Protocol
+
+
+@dataclass
+class Observation:
+    type: str
+    t0: float
+    t1: float
+    skill: str
+    polarity: int                 # +1 did it well, -1 needs work, 0 neutral / outcome unknown
+    conf: float
+    outcome: str | None = None    # e.g. made / missed / unknown
+    detail: dict = field(default_factory=dict)
+    note: str = ""
+
+    def json(self) -> dict:
+        d = asdict(self); d["t0"], d["t1"], d["conf"] = round(self.t0, 2), round(self.t1, 2), round(self.conf, 2)
+        return d
+
+
+class SportAnalyzer(Protocol):
+    name: str
+    def observe(self, ctx) -> list[Observation]: ...

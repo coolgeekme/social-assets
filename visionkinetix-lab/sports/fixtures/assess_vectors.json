@@ -1,0 +1,170 @@
+[
+ {
+  "good": 1,
+  "bad": 2,
+  "min": 4,
+  "target": 0.38,
+  "conf": 0.8,
+  "out": {
+   "level": "insufficient",
+   "confidence": "none",
+   "rate": null,
+   "lo": null,
+   "hi": null
+  }
+ },
+ {
+  "good": 1,
+  "bad": 9,
+  "min": 4,
+  "target": 0.38,
+  "conf": 0.8,
+  "out": {
+   "level": "priority",
+   "confidence": "medium",
+   "rate": 0.1,
+   "lo": 0.03,
+   "hi": 0.282
+  }
+ },
+ {
+  "good": 8,
+  "bad": 3,
+  "min": 4,
+  "target": 0.38,
+  "conf": 0.8,
+  "out": {
+   "level": "strength",
+   "confidence": "medium",
+   "rate": 0.727,
+   "lo": 0.535,
+   "hi": 0.861
+  }
+ },
+ {
+  "good": 3,
+  "bad": 5,
+  "min": 4,
+  "target": 0.38,
+  "conf": 0.8,
+  "out": {
+   "level": "developing",
+   "confidence": "medium",
+   "rate": 0.375,
+   "lo": 0.195,
+   "hi": 0.597
+  }
+ },
+ {
+  "good": 0,
+  "bad": 4,
+  "min": 4,
+  "target": 0.52,
+  "conf": 0.6,
+  "out": {
+   "level": "priority",
+   "confidence": "medium",
+   "rate": 0.0,
+   "lo": 0.0,
+   "hi": 0.291
+  }
+ },
+ {
+  "good": 4,
+  "bad": 0,
+  "min": 4,
+  "target": 0.8,
+  "conf": 0.6,
+  "out": {
+   "level": "strength",
+   "confidence": "medium",
+   "rate": 1.0,
+   "lo": 0.709,
+   "hi": 1.0
+  }
+ },
+ {
+  "good": 40,
+  "bad": 8,
+  "min": 5,
+  "target": 0.6,
+  "conf": 0.82,
+  "out": {
+   "level": "strength",
+   "confidence": "high",
+   "rate": 0.833,
+   "lo": 0.754,
+   "hi": 0.891
+  }
+ },
+ {
+  "good": 6,
+  "bad": 6,
+  "min": 5,
+  "target": 0.55,
+  "conf": 0.55,
+  "out": {
+   "level": "developing",
+   "confidence": "low",
+   "rate": 0.5,
+   "lo": 0.327,
+   "hi": 0.673
+  }
+ },
+ {
+  "good": 2,
+  "bad": 2,
+  "min": 4,
+  "target": 0.5,
+  "conf": 0.9,
+  "out": {
+   "level": "developing",
+   "confidence": "low",
+   "rate": 0.5,
+   "lo": 0.23,
+   "hi": 0.77
+  }
+ },
+ {
+  "good": 30,
+  "bad": 30,
+  "min": 4,
+  "target": 0.52,
+  "conf": 0.9,
+  "out": {
+   "level": "priority",
+   "confidence": "high",
+   "rate": 0.5,
+   "lo": 0.418,
+   "hi": 0.582
+  }
+ },
+ {
+  "good": 0,
+  "bad": 0,
+  "min": 4,
+  "target": 0.5,
+  "conf": 0.0,
+  "out": {
+   "level": "insufficient",
+   "confidence": "none",
+   "rate": null,
+   "lo": null,
+   "hi": null
+  }
+ },
+ {
+  "good": 7,
+  "bad": 1,
+  "min": 5,
+  "target": 0.8,
+  "conf": 0.7,
+  "out": {
+   "level": "developing",
+   "confidence": "medium",
+   "rate": 0.875,
+   "lo": 0.66,
+   "hi": 0.962
+  }
+ }
+]

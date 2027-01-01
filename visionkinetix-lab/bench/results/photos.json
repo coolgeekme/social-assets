@@ -1,0 +1,30 @@
+{
+ "detector": {
+  "photos": 182,
+  "people": 1260,
+  "people_found": 1153,
+  "held_out_photos": 52,
+  "balls": 32,
+  "balls_found": 21,
+  "false_balls": 61,
+  "rims": 14,
+  "rims_found": 11,
+  "false_rims": 79
+ },
+ "jersey_full_size": {
+  "readable": 38,
+  "right": 22,
+  "wrong": 1,
+  "not_read": 15,
+  "no_number_visible": 91,
+  "invented": 0
+ },
+ "jersey_game_film_110px": {
+  "readable": 38,
+  "right": 19,
+  "wrong": 2,
+  "not_read": 17,
+  "no_number_visible": 91,
+  "invented": 0
+ }
+}
