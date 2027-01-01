@@ -87,7 +87,7 @@ class Script:
         O = [p for p in self.team(off) if (p in self.on(off, self.t) or p.pid in new) and p.pid not in out]
         roles, pool = {}, [p for p in O if p is not tg]; rng.shuffle(pool)
         if tg in O:
-            roles[{"pullup": 1, "drive": 1, "drive_kick": 1, "strip": 1, "pick": 1}.get(tmpl) or int(rng.choice([2, 3]))] = tg
+            roles[{"pullup": 1, "drive": 1, "drive_kick": 1, "strip": 1, "pick": 1, "blow_by": 1, "open_pullup": 1}.get(tmpl) or int(rng.choice([2, 3]))] = tg
         for r in (5, 4, 3, 2, 1):          # a player walking on from the bench never starts with the ball
             if r not in roles: q = next((p for p in pool if p.pid in new), pool[-1]); pool.remove(q); roles[r] = q
         self.roles = roles
@@ -99,9 +99,12 @@ class Script:
         tg = self.players[self.target]
         has_t = tg in O
         roles = self.roles; assert set(p.pid for p in roles.values()) == set(p.pid for p in O)
+        # Plays that go wrong for the defense: beaten off the dribble, or a shooter left alone.
+        beat = tmpl == "blow_by"; loose: set[int] = {1} if tmpl == "open_pullup" else set(); alone = tmpl == "open_catch"
+        tmpl = {"blow_by": "drive", "open_pullup": "pullup", "open_catch": "catch_shoot"}.get(tmpl, tmpl)
         bx = s * RIM_X
         pos = lambda r: (bx - s * self.SPOTS[r][0], self.SPOTS[r][1])
-        h = roles[1]
+        h = roles[1]; start = h.keys[-1]
         # Bring-up
         self.hold(t0, t0 + 3.6, h)
         arrive = t0 + rng.uniform(2.9, 3.4)
@@ -119,6 +122,9 @@ class Script:
         for r, p in man.items():
             x, y = pos(r)
             v = np.array([bx - x, -y]); n = v / (np.linalg.norm(v) + 1e-6)
+            if beat and r == 1:        # picks the ball up full court and trails it the whole way
+                for u in (.3, .6, 1.): q = np.array(start[1:]) * (1 - u) + np.array([x, y]) * u; self.key(p, t0 + .1 + (arrive - t0) * u, q[0] - s * 1.15, q[1] + .45, .05)
+                continue
             gap = 1.25 if r == 1 else 1.7
             self.key(p, arrive - .1, x + n[0] * gap, y + n[1] * gap, .15)
         t1 = t0 + 3.6
@@ -132,7 +138,7 @@ class Script:
                 if p in skip: continue
                 o = roles[r]; ox, oy = (o.keys[-1][1:] if o.keys[-1][0] >= t_ - .6 else pos(r))
                 v = np.array([bx - ox, -oy]); n = v / (np.linalg.norm(v) + 1e-6)
-                self.key(p, t_ + .12, ox + n[0] * 1.35, oy + n[1] * 1.35, .1)
+                g = 3.4 if r in loose else 1.35; self.key(p, t_ + .12, ox + n[0] * g, oy + n[1] * g, .1)
 
         if tmpl in ("pullup", "on_ball"):
             dist = rng.uniform(4.2, 6.4); ang = rng.uniform(-.7, .7)
@@ -143,6 +149,7 @@ class Script:
             shooter, end = h, self.shoot(t1 + 2.7, h, s, made, "jumper", dist)
         elif tmpl == "catch_shoot":
             r2 = next(r for r, p in roles.items() if p is tg) if has_t else int(rng.choice([2, 3]))
+            if alone: loose.add(r2)
             sh = roles[r2]; self.hold(t1, t1 + 1.3, h); drift(t1 + 1.1)
             tc = self.passes(t1 + 1.3, h, sh)
             x, y = sh.keys[-1][1:]; self.key(sh, tc + 2.0, x, y, 0); self.hold(tc, tc + .75, sh, "hold")
@@ -151,7 +158,9 @@ class Script:
         elif tmpl == "drive":
             self.hold(t1, t1 + 2.1, h); side = rng.choice([-1, 1])
             self.key(h, t1 + 1.0, bx - s * 5.2, side * 2.4, .1); self.key(h, t1 + 2.25, bx - s * 1.15, side * .75, 0); self.key(h, t1 + 3.0, bx - s * .2, side * .9, 0)
-            drift(t1 + 1.8, (h, )); self.hold(t1 + 2.1, t1 + 2.45, h, "hold")
+            drift(t1 + 1.8, (h, man[1]) if beat else (h, )); self.hold(t1 + 2.1, t1 + 2.45, h, "hold")
+            if beat:
+                for t_, *q in h.keys[-3:]: self.key(man[1], t_ + .1, q[0] - s * 1.2, q[1] + .5, .05)
             shooter, kind, dist = h, "layup", 1.2; end = self.shoot(t1 + 2.45, h, s, made, "layup", 1.2)
         elif tmpl == "drive_kick":
             self.hold(t1, t1 + 1.7, h); self.key(h, t1 + 1.6, bx - s * 3.4, rng.choice([-1, 1]) * 1.6, .1); self.key(h, t1 + 2.6, bx - s * 3.1, 1.2, .1)

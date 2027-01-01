@@ -173,13 +173,14 @@ def match(truth: list[dict], obs: list) -> dict[str, Counter]:
         for o in sorted([o for o in obs if o.type == k], key=lambda o: o.t0):
             def gap(x): return max(0., max(o.t0, x["t0"]) - min(o.t1, x["t1"])) if k in SPAN else abs(o.t0 - x["t0"])
             j = min((i for i in range(len(t)) if i not in used and gap(t[i]) <= (.3 if k in SPAN else TOL)), key=lambda i: gap(t[i]), default=None)
-            if j is None: R[k]["fp"] += 1; R[k]["fp_called"] += o.polarity != 0; continue
+            way = {1: "good", -1: "bad"}.get(o.polarity)
+            if j is None: R[k]["fp"] += 1; R[k]["fp_called"] += o.polarity != 0; R[k][f"{way}_calls"] += way is not None; continue
             used.add(j); R[k]["tp"] += 1; x = t[j]
             if x["pol"] == 0 and o.polarity == 0: continue
             if o.polarity == 0: R[k]["unknown"] += 1
-            elif x["pol"] == o.polarity: R[k]["right"] += 1
+            elif x["pol"] == o.polarity: R[k]["right"] += 1; R[k][f"{way}_right"] += 1; R[k][f"{way}_calls"] += 1
             elif x.get("margin", 1) < .12 or x["pol"] == 0: R[k]["borderline"] += 1        # truth itself sits on the threshold
-            else: R[k]["wrong"] += 1
+            else: R[k]["wrong"] += 1; R[k][f"{way}_calls"] += 1
         for i, x in enumerate(t):
             if i not in used: R[k]["fn"] += 1
     return R

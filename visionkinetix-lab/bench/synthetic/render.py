@@ -93,6 +93,7 @@ def build(preset, seed, n_poss, target_number=23):
     s = Script(seed, 1); s.players = cast(rng, target_number)
     tm = ["catch_shoot", "on_ball", "drive", "help", "pullup", "on_ball", "stand", "help", "cut", "on_ball", "drive_kick", "help", "pullup", "on_ball", "drive", "on_ball", "catch_shoot", "help"]
     if preset == "turnovers": tm = ["strip", "on_ball", "pick", "strip", "drive_kick", "pick", "strip", "help", "pick", "on_ball"]
+    if preset == "mistakes": tm = ["blow_by", "open_catch", "on_ball", "blow_by", "open_pullup", "strip", "blow_by", "open_catch", "blow_by", "open_pullup"]
     made = [bool(rng.random() < .5) for _ in range(n_poss)]
     sub_at = {4: "out", 6: "in"} if n_poss >= 8 else {}
     for p in s.players.values():
@@ -254,7 +255,7 @@ def work(j):
 def main():
     ap = argparse.ArgumentParser(); A = ap.add_argument
     cache = Path(os.environ.get("VK_BENCH_CACHE", Path.home() / ".cache/vklab-bench"))
-    A("--preset", default="follow", choices=["follow", "wide", "cuts", "turnovers"]); A("--seed", type=int, default=11); A("--possessions", type=int, default=8); A("--fps", type=int, default=30)
+    A("--preset", default="follow", choices=["follow", "wide", "cuts", "turnovers", "mistakes"]); A("--seed", type=int, default=11); A("--possessions", type=int, default=8); A("--fps", type=int, default=30)
     A("--w", type=int, default=1280); A("--h", type=int, default=720); A("--out", required=True); A("--procs", type=int, default=os.cpu_count()); A("--crf", type=int, default=25)
     A("--mh", default=str(cache / "makehuman/makehuman/data")); A("--mocap", default=str(cache / "cmu-mocap/data")); A("--still", type=float, nargs="*")
     a = vars(ap.parse_args()); Path(a["out"]).parent.mkdir(parents=True, exist_ok=True)

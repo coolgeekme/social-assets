@@ -186,6 +186,21 @@ class Ctx:
         p = np.array([warp(self.inv[f], *feet(d[f])) for f in seg[::3]]); h = np.median([d[f][3] - d[f][1] for f in seg])
         return float(np.ptp(np.percentile(p[:, 0], [5, 95]))) < 1. * h
 
+    def subbing(self, tid: int, a: int, z: int) -> bool:
+        """Came from the bench or is headed to it: starts or ends this stretch beside someone who's been sitting there, or stays put there for 8 seconds."""
+        d = self.box.get(tid, {}); w, k = int(8 * self.fps), int(1.5 * self.fps)
+        for lo, hi, at in ((a - w, a, range(a, a - k, -1)), (z, z + w, range(z, z + k))):
+            seg = [f for f in range(max(0, lo), min(len(self.P.t), hi)) if f in d]
+            if len(seg) > .8 * w and not any(self.P.cut[seg[0] + 1:seg[-1] + 1]):
+                p = np.array([warp(self.inv[f], *feet(d[f])) for f in seg[::3]])
+                if np.ptp(np.percentile(p[:, 0], [5, 95])) < np.median([d[f][3] - d[f][1] for f in seg]): return True
+            f = next((f for f in at if f in d), None)
+            if f is None: continue
+            b = d[f]; h = b[3] - b[1]
+            for i, q, _ in self.people[f]:
+                if i != tid and math.hypot((b[0] + b[2] - q[0] - q[2]) / 2, 2.6 * (b[3] - q[3])) < 2 * h and self.parked(i, f, f): return True
+        return False
+
     def both_seen(self, a: int, b: int, lo: int, hi: int) -> bool:
         """Two tracks are surely two people only if both were on screen at the same time."""
         A, B = self.box.get(a, {}), self.box.get(b, {}); return any(f in A and f in B for f in range(lo, hi + 1))
@@ -449,6 +464,6 @@ class Basketball:
                         oth += [c.vel[i][q][0] * sg for i, _, _ in c.people[q] if i != tid and q in c.vel.get(i, {})]
                 if len(mine) > .6 * (g - f) and oth and not c.parked(int(c.target[(f + g) // 2]), f, g):
                     m, o = float(np.mean(mine)), float(np.mean(oth)); ratio = m / (o + 1e-6)
-                    if ratio > 1.05 or .15 < ratio < .7: out.append(Observation("transition", T[f], T[g - 1], "transition", 1 if ratio > 1.05 else -1, .55, "ahead" if ratio > 1.05 else "trailing", {"pace_ratio": round(ratio, 2)}, "Ran the floor faster than the group" if ratio > 1.05 else "Ran slower than the group in transition"))
+                    if ratio > 1.05 or .15 < ratio < .7 and not c.subbing(int(c.target[g - 1] if c.target[g - 1] >= 0 else c.target[f]), f, g): out.append(Observation("transition", T[f], T[g - 1], "transition", 1 if ratio > 1.05 else -1, .55, "ahead" if ratio > 1.05 else "trailing", {"pace_ratio": round(ratio, 2)}, "Ran the floor faster than the group" if ratio > 1.05 else "Ran slower than the group in transition"))
             f = g + 1
         return out

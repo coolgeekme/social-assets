@@ -33,11 +33,17 @@ from vklab.video import probe                                   # noqa: E402
 
 GAMES = {  # name: (preset, seed, possessions)
     "dev": {"dev_follow": ("follow", 11, 8), "dev_cuts": ("cuts", 21, 8), "dev_turn": ("turnovers", 41, 10),
-            "dev_wide": ("wide", 31, 8), "dev_follow2": ("follow", 13, 10), "dev_turn2": ("turnovers", 44, 10)},
+            "dev_wide": ("wide", 31, 8), "dev_follow2": ("follow", 13, 10), "dev_turn2": ("turnovers", 44, 10),
+            "dev_miss": ("mistakes", 51, 10), "dev_miss2": ("mistakes", 52, 10)},
     "test": {"test_follow": ("follow", 12, 10), "test_cuts": ("cuts", 22, 8), "test_wide": ("wide", 32, 8), "test_turn": ("turnovers", 42, 10), "test_turn2": ("turnovers", 43, 10),
-             "test_follow3": ("follow", 14, 10), "test_cuts3": ("cuts", 24, 10), "test_wide3": ("wide", 34, 10), "test_turn3": ("turnovers", 45, 10), "test_follow4": ("follow", 15, 10)},
+             "test_follow3": ("follow", 14, 10), "test_cuts3": ("cuts", 24, 10), "test_wide3": ("wide", 34, 10), "test_turn3": ("turnovers", 45, 10), "test_follow4": ("follow", 15, 10),
+             "test_miss": ("mistakes", 53, 10), "test_miss2": ("mistakes", 54, 10), "test_miss3": ("mistakes", 55, 10), "test_miss4": ("mistakes", 56, 10)},
 }
-GATE = dict(min_calls=15, min_right=.80)     # a play type counts toward skills only if it clears both, on held-out games
+# A play type counts toward skills only if it clears all of these on held-out games. The last two stop a type from passing
+# by always saying "good": calls of each kind, good plays and mistakes, have to hold up on their own.
+GATE = dict(min_calls=15, min_right=.80, min_each=5, min_right_each=.70)
+# These only ever say one thing (a cut is good, standing still is bad). Counting one without the other would tilt the skill, so they pass as a pair.
+PAIRS = {"static": "cut", "cut": "static", "pass": "turnover", "turnover": "pass"}
 HOURLY = .17                                 # USD, a 4-core general-purpose cloud VM; assumption, see docs/BENCHMARK.md
 
 
@@ -104,8 +110,13 @@ def verdicts(E: dict) -> dict:
         g = lambda n: c.get(n, 0); found, truth = g("tp"), g("tp") + g("fn"); neutral = k in ("catch", "drive")
         score = lambda q: (g(q + "tp"), g(q + "tp") + g(q + "fp")) if neutral else (g(q + "right"), g(q + "right") + g(q + "wrong") + g(q + "fp_called"))
         (right, calls), (aright, acalls) = score("clear_"), score("")
-        r = right / calls if calls else None; lo = wilson(right, calls)[0] if calls else None; ok = calls >= GATE["min_calls"] and r >= GATE["min_right"]
-        out[k] = dict(status="tested" if ok else "experimental", right=right, calls=calls, rate=None if r is None else round(r, 3), lo=None if lo is None else round(lo, 3), all_right=aright, all_calls=acalls, found=found, truth=truth, recall=round(found / truth, 3) if truth else None)
+        r = right / calls if calls else None; lo = wilson(right, calls)[0] if calls else None; ways = [(g(f"clear_{w}_right"), g(f"clear_{w}_calls")) for w in ("good", "bad")]
+        ok = not neutral and calls >= GATE["min_calls"] and r >= GATE["min_right"] and (k in PAIRS or all(n >= GATE["min_each"] and x / n >= GATE["min_right_each"] for x, n in ways))
+        out[k] = dict(status="tested" if ok else "experimental", right=right, calls=calls, rate=None if r is None else round(r, 3), lo=None if lo is None else round(lo, 3), good=ways[0], bad=ways[1], all_right=aright, all_calls=acalls, found=found, truth=truth, recall=round(found / truth, 3) if truth else None)
+    for k, mate in PAIRS.items():
+        if k in out and out.get(mate, {}).get("status") != "tested": out[k]["pair_failed"] = out[k]["status"] == "tested"
+    for v in out.values():
+        if v.pop("pair_failed", False): v["status"] = "experimental"
     return out
 
 
@@ -116,8 +127,8 @@ def report(split: str, S: dict, V: dict, meta: dict) -> str:
          f"| Time on film | {a['visible_s']:.0f} s | {m['visible_s']:.0f} s |", f"| Found and confirmed | {p(a['found'])} | {p(m['found'])} |", f"| Missed or unsure | {a['missed_s']:.0f} s | {m['missed_s']:.0f} s |", f"| **Wrong player confirmed** | {a['wrong_player_s']:.1f} s ({1 - a['right_when_sure']:.1%}) | {m['wrong_player_s']:.1f} s ({1 - m['right_when_sure']:.1%}) |",
          f"| Segments mostly the wrong player | {a['wrong_segments']:.0f} | {m['wrong_segments']:.0f} |", "", f"Asked {S['ghosts']} times for a jersey number nobody wears: {S['ghost_s']:.1f} s confirmed (should be 0).", "",
          "## What was seen", "", "| Players | Ball | Ball placed wrong | Rim |", "|---|---|---|---|", f"| {p(q['person_recall'])} found | {p(q['ball_recall'])} found | {p(q['ball_wrong'])} of placements | {p(q['rim_recall'])} found |", "",
-         "## Plays", "", f"Scored on all players with known identity. Every call is shown to the athlete, but only clear-cut ones can count, and only if the type has at least {GATE['min_calls']} clear calls here with {GATE['min_right']:.0%} of them right.", "", "| Play | Happened | Seen | All calls right | Clear calls right | At worst (80%) | Counts? |", "|---|---|---|---|---|---|---|"]
-    for k, v in V.items(): L.append(f"| {k.replace('_', ' ')} | {v['truth']} | {v['found']} ({p(v['recall'])}) | {v['all_right']} of {v['all_calls']} | {v['right']} of {v['calls']} ({p(v['rate'])}) | {p(v['lo'])} | {'yes' if v['status'] == 'tested' else 'no'} |")
+         "## Plays", "", f"Scored on all players with known identity. Every call is shown to the athlete, but only clear-cut ones can count, and only if the type has at least {GATE['min_calls']} clear calls here with {GATE['min_right']:.0%} of them right. Good plays and mistakes must each hold up too ({GATE['min_each']} calls, {GATE['min_right_each']:.0%} right), so a type can't pass by always saying \"good\".", "", "| Play | Happened | Seen | All calls right | Clear calls right | \"Good\" right | \"Mistake\" right | Counts? |", "|---|---|---|---|---|---|---|---|"]
+    for k, v in V.items(): L.append(f"| {k.replace('_', ' ')} | {v['truth']} | {v['found']} ({p(v['recall'])}) | {v['all_right']} of {v['all_calls']} | {v['right']} of {v['calls']} ({p(v['rate'])}) | {v['good'][0]} of {v['good'][1]} | {v['bad'][0]} of {v['bad'][1]} | {'yes' if v['status'] == 'tested' else 'no'} |")
     L += ["", "## Time and cost", "", "| | |", "|---|---|", f"| Compute per second of film | {t['seconds_per_film_second']:.2f} s |", f"| A 32-minute half | {t['half_hour_half_hours']:.1f} hours |", "| On your own computer | $0 in fees |", f"| Same CPU in the cloud | about ${t['cloud_usd_per_half']:.2f} at ${HOURLY:.2f} an hour (assumed price) |", ""]
     return "\n".join(L)
 

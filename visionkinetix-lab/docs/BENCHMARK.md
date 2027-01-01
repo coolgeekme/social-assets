@@ -17,12 +17,29 @@ Every game is rebuilt from a seed, so anyone can reproduce it. Tests check that 
 
 **What it doesn't have:** real gym lighting, referees, crowds near the floor, shaky hands, loose jerseys covering numbers, fouls, screens that knock people over.
 
+## How accurate is accurate enough
+
+| What | Bar | Why |
+|---|---|---|
+| Right player | 98% of confirmed time | Someone else's mistakes would become your athlete's training plan, and more film wouldn't fix it |
+| Play calls that shape the feed | 80% | Enough to rank what to work on across many plays |
+| A score or rating a coach would act on | 95% | Not close yet, so the app gives levels and no scores |
+
+If mistakes are random, they blur a real weakness toward average instead of hiding it. You make up for that with film: at 90% right you need about 1.6 times as many plays as with perfect calls, at 80% about 2.8 times, at 70% about 6 times. If mistakes lean one way (missing made shots, say), no amount of film fixes it. That's why each direction is checked separately below.
+
 ## Rules
 
-- **Two splits.** Three `dev` games were used for tuning. Five `test` games with other seeds were only used for the final numbers.
-- **Play types earn their place.** A type affects skill levels and the feed only with at least 15 calls on the test games and at least 80% of them right. Otherwise the app shows it as a play to check and it changes nothing. The result is written to `worker/vklab/reliability.json`, which the analyzer reads.
+- **Two splits.** `dev` games were used for tuning. `test` games have other seeds and were only used for scoring.
+- **Only clear-cut calls count.** For every play the analyzer also works out how much worse its story gets if someone else had the ball. Close decisions, short possessions and shots where the ball was mostly hidden are shown to the athlete but never counted.
+- **Play types earn their place.** A type affects skill levels and the feed only with at least 15 clear calls on the test games and 80% of them right.
+- **Both ways.** Good plays and mistakes must each have at least 5 clear calls and 70% right. Otherwise a type could pass by always saying "good". Types that only say one thing (a cut is good, standing still is bad) count only if their opposite passes too.
+- **Everything else changes nothing.** It shows up as a play to check. The result is written to `worker/vklab/reliability.json`, which the analyzer reads.
 - **Borderline plays** sit within 0.12 of the cutoff that separates good from bad. They're excluded from right and wrong, and reported as seen.
 - **Identity trials.** Each game is scored for the athlete, then again for every teammate, then for numbers nobody wears. The last should never confirm anyone.
+
+### What changed after the first scoring
+
+The first run on five test games let only transition through. Shots were 17 of 23 right and on-ball defense 24 of 54. The clear-cut rule and the both-ways rule were added after that, tuned on `dev` games only. Eight new test games were then generated, so the combined score includes five games whose totals (not individual plays) had been seen. Scores for the new games alone are in [test-new.md](../bench/results/test-new.md).
 
 ## Real photos
 
@@ -46,7 +63,7 @@ pip install -r worker/requirements-dev.txt
 git clone --depth 1 https://github.com/makehumancommunity/makehuman ~/.cache/vklab-bench/makehuman
 git clone --depth 1 https://github.com/una-dinosauria/cmu-mocap ~/.cache/vklab-bench/cmu-mocap
 
-python bench/run.py --split test --write   # about 3 minutes per game to render, 8 to analyze
+python bench/run.py --split test --write   # about 3 minutes per game to render, 3 to analyze
 python bench/real/photos.py                # about 2 minutes
 ```
 

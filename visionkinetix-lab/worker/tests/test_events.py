@@ -165,3 +165,28 @@ def test_wrong_basket_rule_needs_enough_shots_and_allows_halftime():
     first = [(t % 2, t % 2, 60. * t) for t in range(4)]; second = [(1 - t % 2, t % 2, 1200 + 60. * t) for t in range(4)]
     assert wrong_basket(first + second) == {}
     assert wrong_basket([(None, 0, 10.), (None, 1, 20.), (None, 1, 30.), (None, 0, 40.)]) == {}      # half-court game, one basket
+
+
+def test_possession_margin_is_wide_when_alone_and_thin_in_a_crowd():
+    c, _ = analyze([track(1, 500)], held(512., 345.)); alone = float(np.median(c.margin))
+    c, _ = analyze([track(1, 500), track(2, 524)], held(512., 345.)); crowd = float(np.median(c.margin[c.own >= 0]))
+    assert alone >= 4.5 > crowd
+
+
+def test_unclear_calls_never_count():
+    from vklab import assess as A
+    from vklab.sports.base import Observation
+    old = A.RELIABILITY; A.RELIABILITY = {"shot": {"status": "tested"}}
+    try:
+        clear, murky = (Observation("shot", 1., 2., "shooting", 1, .8, "made", clear=k) for k in (True, False))
+        assert A.status(clear) == "tested" and A.status(murky) == "experimental"
+    finally: A.RELIABILITY = old
+
+
+def test_a_substitute_walking_off_is_not_slow_in_transition():
+    """Everyone runs the floor; one player strolls to the bench, where a teammate has been sitting all along."""
+    F = 210; go = lambda f: max(0, min(f, 100) - 60)
+    runners = [track(10 + i, lambda f, i=i: 150 + 60 * i + 14 * go(f), b=F) for i in range(7)]
+    bench = track(30, 420, b=F, y=300.); walker = track(1, lambda f: 200 + 5 * go(f), b=F, y=300.); slow = track(2, lambda f: 200 + 5 * go(f) + 3 * max(0, f - 100) * (1 if f % 60 < 30 else .9), b=F, y=430.)
+    _, O = analyze(runners + [bench, walker], None, target=1, F=F); assert not [o for o in only(O, "transition") if o.outcome == "trailing"]
+    _, O = analyze(runners + [bench, slow], None, target=2, F=F); assert [o.outcome for o in only(O, "transition")] == ["trailing"]
