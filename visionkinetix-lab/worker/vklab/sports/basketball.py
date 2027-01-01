@@ -196,12 +196,12 @@ class Ctx:
         """False when the frame edge cuts off the feet, so there is no floor position to measure."""
         return b is not None and b[3] < self.P.size[1] - 4
 
-    def parked(self, tid: int, a: int, z: int) -> bool:
-        """Hasn't left one spot for 8 seconds or more around these frames: on the bench, hurt, or the clock is stopped. Not a habit to grade."""
+    def parked(self, tid: int, a: int, z: int, least: float = 8.) -> bool:
+        """Hasn't left one spot for `least` seconds or more around these frames: on the bench, hurt, or the clock is stopped. Not a habit to grade."""
         d = self.box.get(tid, {}); k = int(4 * self.fps); seg = [f for f in range(max(0, a - k), min(len(self.P.t), z + k)) if f in d]
         for f in range(a, max(-1, a - k), -1):
             if f in d and self.P.cut[f]: seg = [g for g in seg if g >= f]; break
-        if len(seg) < 2 or seg[-1] - seg[0] < 8 * self.fps: return False
+        if len(seg) < 2 or seg[-1] - seg[0] < least * self.fps: return False
         p = np.array([warp(self.inv[f], *feet(d[f])) for f in seg[::3]]); h = np.median([d[f][3] - d[f][1] for f in seg])
         return float(np.ptp(np.percentile(p[:, 0], [5, 95]))) < 1. * h
 
@@ -217,7 +217,7 @@ class Ctx:
             if f is None: continue
             b = d[f]; h = b[3] - b[1]
             for i, q, _ in self.people[f]:
-                if i != tid and math.hypot((b[0] + b[2] - q[0] - q[2]) / 2, 2.6 * (b[3] - q[3])) < 2 * h and self.parked(i, f, f): return True
+                if i != tid and math.hypot((b[0] + b[2] - q[0] - q[2]) / 2, 2.6 * (b[3] - q[3])) < 2.1 * h and self.parked(i, f, f, 5.): return True
         return False
 
     def both_seen(self, a: int, b: int, lo: int, hi: int) -> bool:
@@ -446,7 +446,7 @@ class Basketball:
             b, o = c.bx(c.target[s.f_rel], s.f_rel), c.bx(r.tid, s.f_rel)
             if c.whole(b) and c.whole(o):
                 g = math.hypot((b[0] + b[2] - o[0] - o[2]) / 2, DEPTH * (b[3] - o[3])) / (o[3] - o[1]); ok = g < .95
-                out.append(Observation("contest", T[s.f_rel], T[s.f_rim or s.f_rel], "defense", 1 if ok else -1, .6, "contested" if ok else "late", dict(gap_h=round(g, 2), opponent_shot=s.outcome), "Contested the shot" if ok else "Closed out late on the shot", clear=c.sure_shot(s)))
+                out.append(Observation("contest", T[s.f_rel], T[s.f_rim or s.f_rel], "defense", 1 if ok else -1, .6, "contested" if ok else "late", dict(gap_h=round(g, 2), opponent_shot=s.outcome), "Contested the shot" if ok else "Closed out late on the shot", clear=c.sure_shot(s) and not .8 < g < 1.1))
         return out
 
     # -- a teammate has the ball
