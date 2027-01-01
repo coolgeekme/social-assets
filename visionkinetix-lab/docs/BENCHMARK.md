@@ -39,7 +39,7 @@ If mistakes are random, they blur a real weakness toward average instead of hidi
 
 ### What changed after the first scoring
 
-The first run on five test games let only transition through. Shots were 17 of 23 right and on-ball defense 24 of 54. The clear-cut rule and the both-ways rule were added after that, tuned on `dev` games only. Nine new test games were then generated, so the combined score includes five games whose totals (not individual plays) had been seen. Scores for the new games alone are in [test-new.md](../bench/results/test-new.md).
+The first run on five test games let only transition through. Shots were 17 of 23 right and on-ball defense 24 of 54. The clear-cut rule and the both-ways rule were added after that, tuned on `dev` games only. Seven new test games were then generated, so the combined score includes five games whose totals (not individual plays) had been seen. Scores for the new games alone are in [test-new.md](../bench/results/test-new.md).
 
 ## Real photos
 

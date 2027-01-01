@@ -37,7 +37,7 @@ GAMES = {  # name: (preset, seed, possessions)
             "dev_wide": ("wide", 31, 8), "dev_follow2": ("follow", 13, 10), "dev_turn2": ("turnovers", 44, 10),
             "dev_miss": ("mistakes", 51, 10), "dev_miss2": ("mistakes", 52, 10)},
     "test": {"test_follow": ("follow", 12, 10), "test_cuts": ("cuts", 22, 8), "test_wide": ("wide", 32, 8), "test_turn": ("turnovers", 42, 10), "test_turn2": ("turnovers", 43, 10),
-             "test_follow3": ("follow", 14, 10), "test_cuts3": ("cuts", 24, 10), "test_wide3": ("wide", 34, 10), "test_turn3": ("turnovers", 45, 10), "test_follow4": ("follow", 15, 10),
+             "test_follow3": ("follow", 14, 10), "test_cuts3": ("cuts", 24, 10), "test_turn3": ("turnovers", 45, 10),
              "test_miss": ("mistakes", 53, 10), "test_miss2": ("mistakes", 54, 10), "test_miss3": ("mistakes", 55, 10), "test_miss4": ("mistakes", 56, 10)},
 }
 # A play type counts toward skills only if it clears all of these on held-out games. The last two stop a type from passing

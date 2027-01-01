@@ -19,6 +19,7 @@ from .base import Observation
 
 
 BASKET_MEMORY_S = 10      # camera motion adds up small errors, so a basket's spot is trusted this long after it was last seen
+MIN_TALL = .0625      # 80 px in a 1280-wide frame. Below this the ball is a dozen pixels and hands can't be told apart
 CLEAR_S = 2.2         # a possession shorter than this is too easy to misread to count
 DEPTH = 1.8      # from a normal stand, one step toward the camera moves the feet about 1/1.8 as far as one step sideways
 
@@ -206,13 +207,17 @@ class Ctx:
         A, B = self.box.get(a, {}), self.box.get(b, {}); return any(f in A and f in B for f in range(lo, hi + 1))
 
     def sure(self, *runs: Run | None, need: float = 4.5) -> bool:
-        """Was it clear-cut who had the ball in all of these?"""
-        return all(r is not None and float(np.median(self.margin[r.a:r.b + 1])) >= need for r in runs)
+        """Was it clear-cut who had the ball in all of these, and were they big enough on screen to tell?"""
+        return all(r is not None and float(np.median(self.margin[r.a:r.b + 1])) >= need and self.big(r.tid, r.a, r.b) for r in runs)
+
+    def big(self, tid: int, a: int, b: int) -> bool:
+        d = self.box.get(tid, {}); h = [d[f][3] - d[f][1] for f in range(a, b + 1) if f in d]
+        return bool(h) and float(np.median(h)) >= MIN_TALL * self.P.size[0]
 
     def sure_shot(self, s: Shot) -> bool:
         """Was it clear-cut who let it go, and was the ball in view for most of its flight?"""
         k = int(.5 * self.fps); z = s.f_rim or s.f_rel
-        return s.tid >= 0 and float(np.median(self.margin[max(0, s.f_rel - k):s.f_rel] if s.f_rel else [0.])) >= 3 and np.mean([not np.isnan(b[0]) and b[3] > 0 for b in self.ball[s.f_rel:z + 1]]) >= .5
+        return s.tid >= 0 and self.big(s.tid, max(0, s.f_rel - k), s.f_rel) and float(np.median(self.margin[max(0, s.f_rel - k):s.f_rel] if s.f_rel else [0.])) >= 3 and np.mean([not np.isnan(b[0]) and b[3] > 0 for b in self.ball[s.f_rel:z + 1]]) >= .5
 
     def flight(self, r: Run, n: Run) -> float:
         """How far the ball travelled from one player's hands to another's, in body heights. 0 unless it was really seen
@@ -349,7 +354,7 @@ class Basketball:
                                    ("Shot at the rim" if s.near_rim else "Jump shot") + {"made": " went in", "missed": " missed", "unknown": ", result not visible"}[s.outcome], clear=c.sure_shot(s)))
             if g is not None and not s.near_rim:
                 good = g > 1.0
-                out.append(Observation("shot_selection", T[s.f_rel], T[s.f_rel], "decision_making", 1 if good else -1, .5 if .8 < g < 1.2 else .6, "open" if good else "contested", {"contest_h": g}, "Took an open look" if good else "Shot with a defender close", clear=c.sure_shot(s) and not .8 < g < 1.2))
+                out.append(Observation("shot_selection", T[s.f_rel], T[s.f_rel], "decision_making", 1 if good else -1, .5 if .8 < g < 1.2 else .6, "open" if good else "contested", {"contest_h": g}, "Took an open look" if good else "Shot with a defender close", clear=c.sure_shot(s) and (self._alone(c, r.tid, s.f_rel) if good else g <= .8)))
         elif nx is not None and (nx.a - r.b) / fps < 1.4 and not any(c.P.cut[r.b:nx.a + 1]) and not any(r.b - .6 * fps <= q.f_rel <= nx.a for q in c.shots):
             gap = c.flight(r, nx)
             tm = c.team_of(nx.tid, nx.a)
@@ -387,6 +392,16 @@ class Basketball:
         if not c.whole(b): return None
         h = b[3] - b[1]; d = [math.hypot((b[0] + b[2] - q[0] - q[2]) / 2, DEPTH * (b[3] - q[3])) / h for i, q, _ in c.people[f] if i != tid and c.whole(q) and c.team_of(i, f) == 1]
         return round(min(d), 2) if d else None
+
+    @staticmethod
+    def _alone(c: Ctx, tid: int, f: int) -> bool:
+        """Nobody of either team near the shooter for half a second around the release. A defender can be hidden for a frame or given the wrong team."""
+        for q in range(f - int(.5 * c.fps), f + int(.25 * c.fps) + 1):
+            b = c.bx(tid, q)
+            if b is None: continue
+            h = b[3] - b[1]
+            if any(i != tid and math.hypot((b[0] + b[2] - z[0] - z[2]) / 2, DEPTH * (b[3] - z[3])) / h < 1.2 for i, z, _ in c.people[q]): return False
+        return True
 
     # -- opponent has the ball
     def _defense(self, c: Ctx, r: Run, s: Shot | None) -> list[Observation]:
