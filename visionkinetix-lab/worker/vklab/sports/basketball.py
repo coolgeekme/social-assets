@@ -63,6 +63,7 @@ class Ctx:
                 if s.status == CONFIRMED: self.target[o.f] = s.track.tid
         self.vel = self._velocities(); self.baskets = self._baskets(); self.shots = self._shots(); self.runs = self._runs()      # a shot also settles who had the ball
         self.goals = self._goals()
+        if self._wrong_way(): self.goals = self._goals()
 
     # -- geometry helpers
     def team_of(self, tid: int, f: int) -> int:
@@ -146,6 +147,23 @@ class Ctx:
                     j = int(np.argmin(abs(at - f)))
                     if abs(at[j] - f) < BASKET_MEMORY_S * self.fps: r = k[j][1]; x, y = warp(self.cum[f], r.x, r.y); out[f][i if len(K) > 1 else -1] = Rim(x, y, r.w * math.sqrt(abs(np.linalg.det(self.cum[f][:2, :2]))), r.score, r.n)
         return out
+
+    def _wrong_way(self) -> bool:
+        """A possession headed for the basket its team defends means the ball was really with the player guarding him.
+
+        Hand it to the nearest player of the other team, and never count it: we got there by elimination."""
+        S = [(self._side(s.f_rim), self.team_of(s.tid, s.f_rel), self.P.t[s.f_rel]) for s in self.shots if s.tid >= 0]; S = [x for x in S if x[0] is not None and x[1] in (0, 1)]; changed = False
+        for r, g in zip(self.runs, self.goals):
+            tm = self.team_of(r.tid, (r.a + r.b) // 2); t = self.P.t[r.a]; v = [1 if (b == g) == (q == tm) else -1 for b, q, u in S if abs(u - t) < 360]
+            if g not in (0, 1) or tm not in (0, 1) or len(v) < 3 or sum(v) > -.5 * len(v): continue
+            C: dict[int, list[float]] = {}
+            for f in range(r.a, r.b + 1):
+                if np.isnan(self.ball[f][0]): continue
+                for i, b, _ in self.people[f]:
+                    if i != r.tid and self.team_of(i, f) == 1 - tm: C.setdefault(i, []).append(min(3., reach(self.ball[f], b)))
+            best = min((i for i in C if len(C[i]) > .5 * (r.b - r.a)), key=lambda i: np.mean(C[i]), default=None); self.margin[r.a:r.b + 1] = 0.
+            if best is not None and np.mean(C[best]) < 1.5: r.tid = best; changed = True
+        return changed
 
     def _goals(self) -> list[int | None]:
         """Which basket each spell of ball control is going toward: where it ends in a shot, or else the way the ball moves."""

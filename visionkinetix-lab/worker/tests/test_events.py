@@ -190,3 +190,16 @@ def test_a_substitute_walking_off_is_not_slow_in_transition():
     bench = track(30, 420, b=F, y=300.); walker = track(1, lambda f: 200 + 5 * go(f), b=F, y=300.); slow = track(2, lambda f: 200 + 5 * go(f) + 3 * max(0, f - 100) * (1 if f % 60 < 30 else .9), b=F, y=430.)
     _, O = analyze(runners + [bench, walker], None, target=1, F=F); assert not [o for o in only(O, "transition") if o.outcome == "trailing"]
     _, O = analyze(runners + [bench, slow], None, target=2, F=F); assert [o.outcome for o in only(O, "transition")] == ["trailing"]
+
+
+def test_possession_toward_your_own_basket_belongs_to_the_man_you_guard():
+    """White (0) attacks basket 1 and red (1) attacks basket 0 all half. Red seeming to dribble toward basket 1 is a red defender hiding the ball."""
+    from types import SimpleNamespace as N
+    from vklab.sports.basketball import Run
+    def ctx(shots):
+        c = Ctx.__new__(Ctx); F = 90; c.fps = FPS; c.P = N(t=[i / FPS for i in range(F)]); c.people = [[(7, (480, 290, 520, 400), .9), (8, (500, 290, 540, 400), .9)]] * F
+        c.ball = np.tile([510., 345., 14., .9], (F, 1)); c.margin = np.full(F, 12.); c.runs = [Run(8, 0, 80)]; c.goals = [1]
+        c.shots = [N(tid=t, f_rel=i, f_rim=side) for i, (t, side) in enumerate(shots)]; c._side = lambda f: f; c.team_of = lambda tid, f: {7: 0, 8: 1}[tid]; return c
+    c = ctx([(7, 1), (8, 0), (7, 1)]); assert c._wrong_way() and c.runs[0].tid == 7 and c.margin[:81].max() == 0       # handed over, but never counted
+    c = ctx([(7, 1)]); assert not c._wrong_way() and c.runs[0].tid == 8 and c.margin[0] == 12                           # one shot proves nothing
+    c = ctx([(7, 0), (8, 1), (7, 0)]); assert not c._wrong_way() and c.runs[0].tid == 8                                 # going the right way
