@@ -414,12 +414,12 @@ class Basketball:
 
     @staticmethod
     def _alone(c: Ctx, tid: int, f: int) -> bool:
-        """Nobody of either team near the shooter for half a second around the release. A defender can be hidden for a frame or given the wrong team."""
+        """Nobody but known teammates near the shooter for half a second around the release. A defender can be hidden for a frame."""
         for q in range(f - int(.5 * c.fps), f + int(.25 * c.fps) + 1):
             b = c.bx(tid, q)
             if b is None: continue
             h = b[3] - b[1]
-            if any(i != tid and math.hypot((b[0] + b[2] - z[0] - z[2]) / 2, DEPTH * (b[3] - z[3])) / h < 1.2 for i, z, _ in c.people[q]): return False
+            if any(i != tid and math.hypot((b[0] + b[2] - z[0] - z[2]) / 2, DEPTH * (b[3] - z[3])) / h < 1.2 and c.team_of(i, q) != 0 for i, z, _ in c.people[q]): return False
         return True
 
     # -- opponent has the ball
