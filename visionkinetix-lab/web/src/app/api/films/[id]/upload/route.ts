@@ -1,5 +1,5 @@
 import { one, q } from "@/lib/db";
-import { limits } from "@/lib/config";
+import { filmOpen, limits } from "@/lib/config";
 import { Fail, body, confirmed, filmFor, limit, route } from "@/lib/http";
 import { claimFilm } from "@/lib/quota";
 import { BeginUpload } from "@/lib/schemas";
@@ -10,6 +10,7 @@ type Row = { id: string; adapter: string; storage_key: string; provider_upload_i
 /** Start an upload, or pick up where the same file left off. */
 export const POST = route<{ id: string }>(async (req, { id }) => {
   const who = await confirmed();
+  if (!filmOpen()) throw new Fail(503, "Film isn't open yet.", "film_closed");
   const { film } = await filmFor(id), b = await body(req, BeginUpload);
   if (!["awaiting_file", "uploading"].includes(film.status)) throw new Fail(409, "This film already has its file.", "has_file");
   let u = await one<Row>("select * from uploads where film_id = $1", [id]);

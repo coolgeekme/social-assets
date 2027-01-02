@@ -1,0 +1,12 @@
+# What the web app needs is web/, sports/, content/ and the demo reports. Everything else stays here.
+/worker
+/docs
+/bench/*
+!/bench/results
+/bench/results/*
+!/bench/results/demo
+/.data
+node_modules
+.next
+.env*
+test-results

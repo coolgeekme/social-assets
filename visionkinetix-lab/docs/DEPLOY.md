@@ -46,6 +46,7 @@ It gets its own HTTPS certificate. Open `https://your-domain`, and check `https:
 | `SIGNUP_CODE` | Only people with the code can sign up | Anyone can sign up |
 | `CRON_SECRET` | Protects the daily video check | The check is off |
 | `STORAGE=s3`, `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Film in a bucket | Film on the server's disk |
+| `STORAGE=off` | Opens the site without film. Feed and drills work, and nobody can add a game | |
 | `S3_PUBLIC_ORIGIN` | The bucket's address, so browsers may upload to it | Won't start with `STORAGE=s3` |
 | `MAX_FILMS_PER_WEEK` | Films per family in 7 days | 4 on a public site |
 | `MAX_FILMS_AT_ONCE` | Films per family in progress | 2 on a public site |

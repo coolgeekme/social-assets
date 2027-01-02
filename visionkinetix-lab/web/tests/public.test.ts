@@ -107,9 +107,20 @@ test.skipIf(!up)("the server refuses to run with settings that would lose or lea
   expect(ok).toBe(false); expect(s).toContain("APP_URL must be"); expect(s).toContain("S3_BUCKET is missing");
 }, 15000);
 
+test.skipIf(!up)("with film closed the site works, but takes no film", async () => {
+  const c = start({ ...ENV, STORAGE: "off", VERCEL: "1", SIGNUP_CODE: "", SMTP_URL: "" }, 3293), go = (m: string, u: string, j?: unknown, cookie = "") => fetch(`http://127.0.0.1:3293${u}`, { method: m, redirect: "manual", body: j ? JSON.stringify(j) : undefined, headers: { origin: SITE, "x-forwarded-for": "198.51.100.77", cookie } });
+  try {
+    for (let i = 0; i < 40; i++) { if (await go("GET", "/api/health").then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 250)); }
+    let jar = ""; const keep = (r: Response) => { jar = [jar, ...r.headers.getSetCookie().map((x) => x.split(";")[0])].filter(Boolean).join("; "); return r.status; };
+    expect(keep(await go("POST", "/api/auth/signup", { name: "P", email: "closed@x.test", password: PW }))).toBe(200); expect(keep(await go("POST", "/api/athletes", KID, jar))).toBe(200);
+    for (const s of [FILM, { ...FILM, source: "upload", url: undefined }]) expect((await go("POST", "/api/films", s, jar)).status).toBe(503);
+    expect(await (await go("GET", "/film/new", undefined, jar)).text()).toContain("open yet"); expect((await go("GET", "/feed", undefined, jar)).status).toBe(200); expect((await go("DELETE", "/api/account", undefined, jar)).status).toBe(200);
+  } finally { c.kill(); }
+}, 20000);
+
 test("settings check", () => {
   const ok = { DATABASE_URL: "x", APP_URL: "https://lab.test", SMTP_URL: "x", MAIL_FROM: "x", OPERATOR_NAME: "x", CONTACT_EMAIL: "x", CRON_SECRET: "x" } as unknown as NodeJS.ProcessEnv;
   expect(problems(ok)).toEqual({ fatal: [], warn: [] }); expect(problems({ ...ok, APP_URL: "http://localhost:3000", SMTP_URL: "" })).toEqual({ fatal: [], warn: [] });
-  expect(problems({ ...ok, VERCEL: "1" }).fatal).toHaveLength(1); expect(problems({ ...ok, APP_URL: "http://lab.test" }).warn).toHaveLength(1); expect(problems({ ...ok, SMTP_URL: "", CONTACT_EMAIL: "", VK_INBOX_DIR: "/x", CRON_SECRET: "" }).warn).toHaveLength(4);
+  expect(problems({ ...ok, VERCEL: "1" }).fatal).toHaveLength(1); expect(problems({ ...ok, VERCEL: "1", STORAGE: "off" })).toMatchObject({ fatal: [], warn: [expect.stringContaining("closed")] }); expect(problems({ ...ok, APP_URL: "http://lab.test" }).warn).toHaveLength(1); expect(problems({ ...ok, SMTP_URL: "", CONTACT_EMAIL: "", VK_INBOX_DIR: "/x", CRON_SECRET: "" }).warn).toHaveLength(4);
 });
 

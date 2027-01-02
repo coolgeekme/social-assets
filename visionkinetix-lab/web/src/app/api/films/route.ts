@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { q } from "@/lib/db";
+import { filmOpen } from "@/lib/config";
 import { Fail, athlete, body, confirmed, limit, route } from "@/lib/http";
 import { inboxPath } from "@/lib/inbox";
 import { readLink } from "@/lib/links";
@@ -11,6 +12,7 @@ export const POST = route(async (req) => {
   const u = await confirmed();                         // film of a minor is only ever added by the parent
   const { a } = await athlete(), b = await body(req, NewFilm);
   if (sport(a.sport).analysis !== "available") throw new Fail(409, `Film analysis isn't ready for ${sport(a.sport).name.toLowerCase()} yet.`, "sport_unavailable");
+  if (!filmOpen()) throw new Fail(503, "Film isn't open yet. Your training feed and drills work now.", "film_closed");
   await limit(`film:${u.id}`, 60, 1440);
   let url: string | null = null, provider: string | null = null, status = "awaiting_file", key: string | null = null, size: number | null = null, note: string | null = null;
   if (b.source === "link") {
