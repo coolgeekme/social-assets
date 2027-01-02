@@ -12,9 +12,9 @@ const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16)
  * Sends a file in parts, three at a time, and only the parts the server doesn't have yet.
  * Reading happens one part at a time, so a 15 GB file never sits in memory.
  */
-export async function uploadFilm(filmId: string, file: File, signal: AbortSignal, onTick: (t: Tick) => void): Promise<void> {
+export async function uploadFilm(filmId: string, file: File, signal: AbortSignal, onTick: (t: Tick) => void, start = 0): Promise<void> {
   onTick({ sent: 0, total: file.size, bps: 0, state: "starting" });
-  const b = await api<Begin>(`/api/films/${filmId}/upload`, "POST", { name: file.name, size: file.size, fingerprint: fingerprint(file) });
+  const b = await api<Begin>(`/api/films/${filmId}/upload`, "POST", { name: file.name, size: file.size, fingerprint: fingerprint(file), start_s: start });
   const size = (n: number) => Math.min(b.part_size, file.size - (n - 1) * b.part_size), have = new Set(b.have);
   const todo = Array.from({ length: b.parts }, (_, i) => i + 1).filter((n) => !have.has(n));
   let done = [...have].reduce((a, n) => a + size(n), 0), waiting = 0;

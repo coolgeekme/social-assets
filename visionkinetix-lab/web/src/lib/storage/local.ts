@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { mkdir, open, rm, stat, statfs } from "node:fs/promises";
 import path from "node:path";
+import { isPublic } from "../config";
 import { Fail } from "../http";
 import type { Storage } from "./index";
 
@@ -19,11 +20,11 @@ const MB = 2 ** 20;
 export const local: Storage = {
   name: "local",
   partSize: () => Number(process.env.VK_PART_MB ?? 16) * MB,
-  async begin(key, size) {
+  async begin(key, size, owed) {
     const p = resolveKey(key);
     await mkdir(path.dirname(p), { recursive: true, mode: 0o700 });
-    const s = await statfs(path.dirname(p)), free = s.bavail * s.bsize;
-    if (free < size + 2048 * MB) throw new Fail(507, `This computer has ${(free / 1e9).toFixed(0)} GB free. This film needs ${(size / 1e9 + 2).toFixed(0)} GB.`, "disk_full");
+    const s = await statfs(path.dirname(p)), free = Math.max(0, s.bavail * s.bsize - owed);                // files start empty, so the disk looks freer than it is
+    if (free < size + 2048 * MB) throw new Fail(507, isPublic() ? "We don't have room for this film right now. Try again in a few hours." : `This computer has ${(free / 1e9).toFixed(0)} GB free. This film needs ${(size / 1e9 + 2).toFixed(0)} GB.`, "disk_full");
     const f = await open(p, "w", 0o600);
     await f.truncate(size);                       // sparse: parts can land in any order
     await f.close();

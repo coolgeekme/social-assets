@@ -25,7 +25,7 @@ export default async function setup() {
   if (!existsSync(path.join(ROOT, "web/.next/BUILD_ID"))) execFileSync("npx", ["next", "build"], { cwd: path.join(ROOT, "web"), stdio: "inherit", env });
   const kids: ChildProcess[] = [], log = (n: string, c: ChildProcess) => { let s = ""; for (const o of [c.stdout, c.stderr]) o?.on("data", (d) => { s += d; writeFileSync(path.join(OUT, `e2e-${n}.log`), s); }); kids.push(c); };
   log("web", startWeb());
-  if (!SOAK) log("worker", spawn(process.env.VK_PYTHON ?? "python3", ["-m", "vklab", "worker", "--fps", process.env.VK_E2E_FPS ?? "15"], { cwd: path.join(ROOT, "worker"), env }));
+  if (!SOAK && !process.env.VK_NO_WORKER) log("worker", spawn(process.env.VK_PYTHON ?? "python3", ["-m", "vklab", "worker", "--fps", process.env.VK_E2E_FPS ?? "15"], { cwd: path.join(ROOT, "worker"), env }));
   for (let i = 0; ; i++) { try { if ((await fetch("http://localhost:3210/login")).ok) break; } catch { /* not up yet */ } if (i > 60) throw new Error("web server never started; see bench/out/e2e-web.log"); await new Promise((r) => setTimeout(r, 500)); }
   return () => { for (const k of kids) k.kill("SIGTERM"); try { process.kill(Number(readFileSync(PID, "utf8")), "SIGTERM"); } catch { /* already gone */ } if (SOAK) rmSync(DATA, { recursive: true, force: true }); };
 }

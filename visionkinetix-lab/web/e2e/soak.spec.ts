@@ -18,6 +18,7 @@ test("a full-size recording survives a crash and a closed tab", async ({ page })
   let peak = 0; const watch = setInterval(() => { try { peak = Math.max(peak, ...execFileSync("ps", ["-C", "chrome,chromium,chrome-headless,chrome-headless-shell", "-o", "rss="]).toString().trim().split("\n").map((x) => Number(x) / 1024)); } catch { /* none running */ } }, 2000);
   let parts = 0; page.on("response", (r) => { if (/\/parts\/\d+$/.test(r.url()) && r.ok()) { parts++; } });
   const t0 = Date.now(), total = Math.ceil(size / (16 * 2 ** 20)); await page.waitForURL(/film\/new/); await begin();
+  if (GB > 1.5) await page.getByRole("button", { name: /^Send \d/ }).click({ timeout: 60_000 });           // not a real video, so it can't be shrunk; big files ask first
   await expect.poll(() => parts, { timeout: 20 * 60_000, intervals: [200] }).toBeGreaterThan(total * 0.25);
   killWeb(); await page.waitForTimeout(3000); startWeb();                                              // the page must carry on by itself
   const at = parts; await expect.poll(() => parts, { timeout: 20 * 60_000, intervals: [200] }).toBeGreaterThan(Math.max(at + 3, total * 0.5));

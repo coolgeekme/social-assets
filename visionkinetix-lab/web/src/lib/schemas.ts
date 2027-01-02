@@ -31,7 +31,7 @@ export const NewFilm = z.object({
   team_color: z.enum(COLORS, "Pick the color your team wore."), opponent_color: color,
   rights: z.literal(true, "Confirm you're allowed to use this film."),
 });
-export const BeginUpload = z.object({ name: z.string().min(1).max(300), size: z.number().int().positive().max(60e9, "Films can be up to 60 GB."), fingerprint: z.string().min(8).max(200) });
+export const BeginUpload = z.object({ name: z.string().min(1).max(300), size: z.number().int().positive().max(60e9, "Films can be up to 60 GB."), fingerprint: z.string().min(8).max(200), start_s: z.number().min(0).max(86400).default(0) });
 export const Confirm = z.object({ yes: z.array(z.number().int()).max(50), none: z.boolean().default(false) });
 export const FeedEvent = z.object({ key: z.string().regex(/^(yt:[\w-]{11}|drill:[\w-]{1,60})$/), action: z.enum(["view", "save", "unsave", "done", "hide"]) });
 export const Goal = z.object({ drill_id: z.string().max(60), per_week: z.number().int().min(1).max(7), goal: z.number().min(0).max(10000) });

@@ -11,7 +11,7 @@ const mark = (p: number) => MARK[(p > 0 ? 1 : p < 0 ? -1 : 0) as 1 | -1 | 0];
 /** Timeline, play list, and a player for the family's own copy of the film (ours is already deleted). */
 export function Plays({ film, a, obs, skills, start }: { film: Film; a: Assessment; obs: Obs[]; skills: Skill[]; start: number | null }) {
   const [filter, setFilter] = useState("all"), [src, setSrc] = useState<string | null>(null), [cur, setCur] = useState<number | null>(start), vid = useRef<HTMLVideoElement>(null), pick = useRef<HTMLInputElement>(null), list = useRef<HTMLDivElement>(null);
-  const dur = a.coverage.duration_s, tested = obs.filter((o) => o.status === "tested"), early = obs.filter((o) => o.status !== "tested"), yt = film.provider === "youtube" ? film.source_url : null;
+  const dur = a.coverage.duration_s, at = (t: number) => `${((t - a.coverage.start_s) / dur) * 100}%`, tested = obs.filter((o) => o.status === "tested"), early = obs.filter((o) => o.status !== "tested"), yt = film.provider === "youtube" ? film.source_url : null;
   const shown = useMemo(() => tested.filter((o) => filter === "all" || o.skill === filter), [tested, filter]);
   const has = skills.filter((s) => tested.some((o) => o.skill === s.id));
   useEffect(() => () => { if (src) URL.revokeObjectURL(src); }, [src]);
@@ -31,8 +31,8 @@ export function Plays({ film, a, obs, skills, start }: { film: Film; a: Assessme
         <div className="flex items-baseline justify-between gap-4"><h2 className="text-3xl">When we saw them</h2><span className="num text-sm text-dim">{clock(a.coverage.confirmed_s)} of {clock(dur)}</span></div>
         <div className="relative mt-4 h-14">
           <div className="absolute inset-x-0 top-8 h-2 rounded-full bg-line" />
-          {a.coverage.spans.map(([x, y]) => <div key={x} title={`On film ${clock(x)} to ${clock(y)}`} className="absolute top-8 h-2 rounded-full bg-dim" style={{ left: `${(x / dur) * 100}%`, width: `max(2px, ${((y - x) / dur) * 100}%)` }} />)}
-          {tested.filter((o) => o.polarity).map((o) => { const [I, c] = mark(o.polarity); return <button key={o.id} onClick={() => seek(o.t0)} title={`${clock(o.t0)} ${o.note}`} aria-label={`${clock(o.t0)} ${o.note}`} className={`absolute top-0 grid h-8 w-6 -translate-x-1/2 place-items-center ${c}`} style={{ left: `${(o.t0 / dur) * 100}%` }}><I className="size-4" strokeWidth={3} /></button>; })}
+          {a.coverage.spans.map(([x, y]) => <div key={x} title={`On film ${clock(x)} to ${clock(y)}`} className="absolute top-8 h-2 rounded-full bg-dim" style={{ left: at(x), width: `max(2px, ${((y - x) / dur) * 100}%)` }} />)}
+          {tested.filter((o) => o.polarity).map((o) => { const [I, c] = mark(o.polarity); return <button key={o.id} onClick={() => seek(o.t0)} title={`${clock(o.t0)} ${o.note}`} aria-label={`${clock(o.t0)} ${o.note}`} className={`absolute top-0 grid h-8 w-6 -translate-x-1/2 place-items-center ${c}`} style={{ left: at(o.t0) }}><I className="size-4" strokeWidth={3} /></button>; })}
         </div>
         <p className="text-sm text-dim">Gray bar: confirmed on film. Arrows: plays that count toward a skill. Gaps are bench time, off-camera time, or moments we weren&apos;t sure who it was.</p>
       </section>

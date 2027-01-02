@@ -16,6 +16,7 @@ Checked against each package's own metadata in January 2027. Not legal advice.
 | FFmpeg | LGPL or GPL, depending on your build | You install it. It runs as a separate program |
 | Next.js, React, pg, Zod | MIT | |
 | Nodemailer | MIT-0 | |
+| Mediabunny | MPL-2.0 | Used as published. If you change its own files, those changes have to be shared |
 | AWS SDK, boto3 | Apache-2.0 | Only used with `STORAGE=s3` |
 | Lucide icons | ISC | |
 | Barlow Condensed, Manrope, JetBrains Mono | OFL-1.1 | |

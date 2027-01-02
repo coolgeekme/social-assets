@@ -30,7 +30,7 @@ Create a parent account, add the athlete, then submit a film. To look around fir
 
 | To do this | Use |
 |---|---|
-| Upload from a browser | Nothing extra. Uploads resume after a dropped connection or a closed tab |
+| Upload from a browser | Nothing extra. The browser shrinks the film first, then uploads it. Uploads resume after a dropped connection or a closed tab |
 | Skip the upload for a 15 GB file | Set `VK_INBOX_DIR` to the folder it's in. It's read in place and never deleted |
 | Analyze without the web app | `python -m vklab analyze game.mp4 --number 23 --team white --opponent red` |
 | Go faster | `--fps 10` is about a third faster and misses more passes |
@@ -42,6 +42,8 @@ Create a parent account, add the athlete, then submit a film. To look around fir
 | Part | How it was tested |
 |---|---|
 | Parent and athlete accounts, invites, athlete profile | Automated browser test, plus a check that one family can't open another's film |
+| Film made smaller on the family's own device | Real browser, 4K clip with sound and a location in it. Checked the file that reached the server: small, silent, no location. Chrome only so far, not a real phone |
+| Cutting the ends off a film | Same test. Times in the report still match the family's full copy |
 | Upload that resumes | 15 GB file through a real browser, with the server killed partway and the tab closed and reopened. The result matched byte for byte |
 | Film analysis with real progress | Automated browser test with a real film, start to finish |
 | One-time "which one is yours?" question | Same test. It only appears when the jersey couldn't be read well enough |

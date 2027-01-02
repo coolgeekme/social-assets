@@ -33,7 +33,8 @@ A track is cut into segments at every risky moment: an overlap, a jump, a camera
 | Synthetic games for the benchmark | Broadcast datasets | Exact truth for every frame, no licence or privacy problem | Cleaner than a real gym. Real accuracy is still unmeasured |
 | Levels (strength, developing, priority) | A 0 to 100 rating | Doesn't pretend to precision | Less shareable |
 | Job queue in PostgreSQL | Redis or a hosted queue | One less service, and jobs commit together with their data | Fine for thousands of jobs a day, not millions |
-| Film on disk, one file | Transcoding first | A 15 GB half needs 15 GB, not 30 | Seeking depends on the camera's format |
+| Shrinking film on the family's device | Shrinking it on the server | The big file never travels or sits on our disk, and sound and location never leave the phone | The page has to stay open while it works. Old browsers can't do it, so they send the full file |
+| Cutting only the ends of a film | Picking out separate clips | One start time keeps every timestamp right in the family's own copy | Bench time in the middle still gets analyzed |
 
 Pose estimation was tested and left out. At game-film size, wrist positions were too far off to judge shooting form. See [BENCHMARK.md](BENCHMARK.md).
 

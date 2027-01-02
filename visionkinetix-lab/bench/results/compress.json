@@ -1,0 +1,92 @@
+{
+ "12000 kbit/s": {
+  "detector": {
+   "photos": 182,
+   "people": 1260,
+   "people_found": 1147,
+   "held_out_photos": 52,
+   "balls": 32,
+   "balls_found": 18,
+   "false_balls": 58,
+   "rims": 14,
+   "rims_found": 13,
+   "false_rims": 80
+  },
+  "jersey_full_size": {
+   "readable": 38,
+   "right": 20,
+   "wrong": 2,
+   "not_read": 16,
+   "no_number_visible": 91,
+   "invented": 0
+  },
+  "jersey_game_film_110px": {
+   "readable": 38,
+   "right": 16,
+   "wrong": 3,
+   "not_read": 19,
+   "no_number_visible": 91,
+   "invented": 1
+  }
+ },
+ "1500 kbit/s": {
+  "detector": {
+   "photos": 182,
+   "people": 1260,
+   "people_found": 1140,
+   "held_out_photos": 52,
+   "balls": 32,
+   "balls_found": 17,
+   "false_balls": 55,
+   "rims": 14,
+   "rims_found": 11,
+   "false_rims": 83
+  },
+  "jersey_full_size": {
+   "readable": 38,
+   "right": 20,
+   "wrong": 2,
+   "not_read": 16,
+   "no_number_visible": 91,
+   "invented": 0
+  },
+  "jersey_game_film_110px": {
+   "readable": 38,
+   "right": 17,
+   "wrong": 2,
+   "not_read": 19,
+   "no_number_visible": 91,
+   "invented": 0
+  }
+ },
+ "750 kbit/s": {
+  "detector": {
+   "photos": 182,
+   "people": 1260,
+   "people_found": 1123,
+   "held_out_photos": 52,
+   "balls": 32,
+   "balls_found": 16,
+   "false_balls": 43,
+   "rims": 14,
+   "rims_found": 12,
+   "false_rims": 86
+  },
+  "jersey_full_size": {
+   "readable": 38,
+   "right": 20,
+   "wrong": 1,
+   "not_read": 17,
+   "no_number_visible": 91,
+   "invented": 0
+  },
+  "jersey_game_film_110px": {
+   "readable": 38,
+   "right": 16,
+   "wrong": 3,
+   "not_read": 19,
+   "no_number_visible": 91,
+   "invented": 0
+  }
+ }
+}

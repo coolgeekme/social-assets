@@ -17,6 +17,7 @@ export default function Privacy() {
       <L>
         <li>Only a parent or guardian can add film.</li>
         <li>{closed ? "This site isn't accepting film yet. The rest of this list is what happens once it does." : s3 ? "Film is uploaded to private cloud storage and analyzed on our own analyzer." : isPublic() ? "Film is uploaded to our server and analyzed there." : "Film stays on this computer."}</li>
+        <li>When your browser can, it makes a small copy on your device first and sends only that. The copy has no sound and no location.</li>
         <li>The film copy, every frame and every player photo are deleted before you see the report.</li>
         <li>If analysis fails, the film is kept for up to a day so you can try again. If we ask you to point out your athlete, it waits up to 7 days. Unfinished uploads are deleted after 3 days.</li>
         <li>Film isn&apos;t sent to an AI company, used to train anything, or shown to other families.</li>

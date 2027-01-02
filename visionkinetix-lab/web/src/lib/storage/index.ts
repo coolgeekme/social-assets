@@ -14,7 +14,8 @@ export type Upload = { storage_key: string; provider_upload_id: string | null; s
 export type Storage = {
   name: "local" | "s3";
   partSize(size: number): number;
-  begin(key: string, size: number): Promise<string | null>;
+  /** `owed`: bytes other uploads have been promised but not sent yet. */
+  begin(key: string, size: number, owed: number): Promise<string | null>;
   /** Local only: receive one part through this server. */
   put?(u: Upload, n: number, body: ReadableStream<Uint8Array>, expect: number): Promise<Part>;
   /** S3 only: URLs the browser uploads to directly. */

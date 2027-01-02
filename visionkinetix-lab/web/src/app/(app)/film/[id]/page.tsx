@@ -25,7 +25,7 @@ export default async function FilmDetail({ params, searchParams }: { params: Pro
   if (!f || !a) notFound();
   const mine = user.role === "parent", r = f.status === "ready" ? await report(f.id) : null, S = sport(a.sport);
   const up = ["awaiting_file", "uploading"].includes(f.status) ? await one<{ name: string; size: string; have: number }>("select u.filename as name, u.size_bytes as size, (select count(*)::int from upload_parts p where p.upload_id = u.id) as have from uploads u where film_id = $1", [f.id]) : null;
-  const cand = f.status === "needs_confirmation" ? await q<Candidate>("select sid, t, seconds, number from candidates where film_id = $1 order by t", [f.id]) : [];
+  const cand = f.status === "needs_confirmation" ? await q<Candidate>("select sid, t + (select start_s from films where id = $1) as t, seconds, number from candidates where film_id = $1 order by t", [f.id]) : [];
   const cues = [a.jersey_number && `number ${a.jersey_number}`, a.shoe_color && `${a.shoe_color} shoes`, a.sleeve && `${a.sleeve === "both" ? "sleeves on both arms" : `${a.sleeve} arm sleeve`}`, a.wristband && `wristband (${a.wristband})`, a.other_cue].filter(Boolean) as string[];
   const link = f.source === "link" && f.source_url ? readLink(f.source_url) : null, order = { priority: 0, developing: 1, strength: 2, insufficient: 3 };
 
