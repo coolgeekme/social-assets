@@ -32,7 +32,11 @@ It gets its own HTTPS certificate. Open `https://your-domain`, and check `https:
 2. **Bucket.** Create a private one just for this site, then:
    - Allow `PUT` from your site's address in its CORS rules, and expose the `ETag` header.
    - Add a lifecycle rule that deletes everything after 14 days and unfinished uploads after 3. It's a safety net. The app deletes film itself.
-3. **Web app.** On Vercel, set the root directory to `visionkinetix-lab/web`, turn on "Include files outside the root directory", and make the build command `npm run db:migrate && npm run build`. On any other host, use `web/Dockerfile`.
+3. **Web app.** On Vercel, from the `visionkinetix-lab` folder:
+   - Make a project with the root directory `web` and the build command `npm run db:migrate && npm run build`.
+   - Set `APP_URL`, `STORAGE` and the other settings below, then run `vercel deploy --prod`.
+   - Until the bucket and analyzer exist, set `STORAGE=off`. The site opens without film.
+   - On any other host, use `web/Dockerfile`.
 4. **Analyzer.** Run `worker/Dockerfile` with the same `DATABASE_URL` and storage settings. Start more copies to analyze more films at once.
 
 ## Settings

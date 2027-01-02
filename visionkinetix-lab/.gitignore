@@ -16,3 +16,4 @@ bench/out/
 *.mkv
 *.MOV
 *.MP4
+.vercel
