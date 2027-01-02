@@ -76,8 +76,8 @@ A 32-minute half takes about 1.3 hours on a 4-core computer with no graphics car
 | Accuracy on real gym film | No labeled real games scored yet |
 | Dropbox and Google Drive links | Tested against a stand-in server, not the real sites |
 | Online storage (S3) | Tested against an emulator, not a real bucket |
-| YouTube videos in the feed | Chosen from search results. This machine couldn't reach YouTube, so run `npm run verify:content` once. It hides any that are gone or can't be embedded |
-| Vercel and Neon | Not deployed. The single-server setup ran in containers on a test machine |
+| YouTube videos in the feed | 56 of 58 can be embedded, checked with YouTube on January 2, 2027. The other 2 are hidden. Nobody has reviewed each one for quality. After a new install, run `npm run verify:content` once |
+| Film on Vercel | The site runs on Vercel and Neon with film turned off. It needs a bucket and an analyzer before film can open |
 | Email | Tested with a stand-in mail server |
 | Full-length games | The longest film analyzed end to end was 91 seconds. The 15 GB test covered uploading, not analysis |
 

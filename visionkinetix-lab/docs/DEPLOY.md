@@ -7,7 +7,7 @@ Two ways. Both use the same code, and nothing in it depends on one host.
 | What runs where | Everything on one machine, with Docker | Web app on Vercel or any Node host, database on Neon, film in a private bucket, analyzer on any machine with Docker |
 | Good for | A first public test | Many uploads at once |
 | Film sits on | Your server | Your bucket (Cloudflare R2, AWS S3 or similar) |
-| Tested | Yes, in containers over HTTPS with a real film, on a private test machine | The bucket was tested with a stand-in. Vercel and Neon weren't tested |
+| Tested | Yes, in containers over HTTPS with a real film, on a private test machine | Vercel and Neon, yes. The bucket was tested with a stand-in |
 
 ## One server
 
